@@ -1,0 +1,21 @@
+Completions of Section 4 (exact):
+  n=4 positive: 37 cells, 4 projection seeds, 0 queried seeds; class and agreement checks passed; gap x_0(w_0) - 1/n = 0
+  n=4 positive: projection seeds only: common gap 0, at most 1 distinct answers per query partition across the 4 completions
+  n=4 negative: 37 cells, 4 projection seeds, 0 queried seeds; class and agreement checks passed; gap x_0(w_0) - 1/n = 0
+  n=4 negative: projection seeds only: common gap 0, at most 1 distinct answers per query partition across the 4 completions
+  n=5 positive: 151 cells, 5 projection seeds, 4 queried seeds; class and agreement checks passed; gap x_0(w_0) - 1/n = 0
+  n=5 positive: projection seeds only: common gap 1/10, at most 2 distinct answers per query partition across the 5 completions
+  n=5 negative: 151 cells, 15 projection seeds, 4 queried seeds; class and agreement checks passed; gap x_0(w_0) - 1/n = 0
+  n=5 negative: projection seeds only: common gap 1/10, at most 2 distinct answers per query partition across the 5 completions
+  n=6 positive: 674 cells, 6 projection seeds, 4 queried seeds; class and agreement checks passed; gap x_0(w_0) - 1/n = 1/60
+  n=6 positive: projection seeds only: common gap 1/12, at most 2 distinct answers per query partition across the 6 completions
+  n=6 negative: 674 cells, 21 projection seeds, 4 queried seeds; class and agreement checks passed; gap x_0(w_0) - 1/n = 1/60
+  n=6 negative: projection seeds only: common gap 1/12, at most 2 distinct answers per query partition across the 6 completions
+  n=7 positive: 3263 cells, 7 projection seeds, 4 queried seeds; class and agreement checks passed; gap x_0(w_0) - 1/n = 1/20
+  n=7 positive: projection seeds only: common gap 5/42, at most 2 distinct answers per query partition across the 7 completions
+  n=7 negative: 3263 cells, 63 projection seeds, 4 queried seeds; class and agreement checks passed; gap x_0(w_0) - 1/n = 43/315
+  n=7 negative: projection seeds only: common gap 1/7, at most 2 distinct answers per query partition across the 7 completions
+  n=8 positive: 17007 cells, 8 projection seeds, 4 queried seeds; class and agreement checks passed; gap x_0(w_0) - 1/n = 1/16
+  n=8 positive: projection seeds only: common gap 5/48, at most 2 distinct answers per query partition across the 8 completions
+  n=8 negative: 17007 cells, 92 projection seeds, 4 queried seeds; class and agreement checks passed; gap x_0(w_0) - 1/n = 13/126
+  n=8 negative: projection seeds only: common gap 1/8, at most 2 distinct answers per query partition across the 8 completions

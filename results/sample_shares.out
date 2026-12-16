@@ -1,0 +1,4 @@
+draws 30000, seed 173, queries 66036 (bound draws * ceil(log2 n) = 90000)
+estimated 0.30053 0.17653 0.17577 0.17290 0.17427
+exact     3/10 7/40 7/40 7/40 7/40
+largest absolute error 0.00210

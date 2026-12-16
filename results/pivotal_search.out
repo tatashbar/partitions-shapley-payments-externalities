@@ -1,0 +1,13 @@
+Lemma 2(c), restriction of the cycles of a uniform permutation (exact):
+  n=2: 4 (set, partition) pairs agree with the cycle law
+  n=3: 14 (set, partition) pairs agree with the cycle law
+  n=4: 51 (set, partition) pairs agree with the cycle law
+  n=5: 202 (set, partition) pairs agree with the cycle law
+  n=6: 876 (set, partition) pairs agree with the cycle law
+Lemma 12, law of the reported player against the MPW payments (exact):
+  n=4 positive: reported law = MPW payments = 1/4 1/4 1/4 1/4 ; at most 2 queries per search
+  n=4 negative: reported law = MPW payments = 1/4 1/4 1/4 1/4 ; at most 2 queries per search
+  n=5 positive: reported law = MPW payments = 3/10 7/40 7/40 7/40 7/40 ; at most 3 queries per search
+  n=5 negative: reported law = MPW payments = 3/10 7/40 7/40 7/40 7/40 ; at most 3 queries per search
+  n=6 positive: reported law = MPW payments = 1/4 3/20 3/20 3/20 3/20 3/20 ; at most 3 queries per search
+  n=6 negative: reported law = MPW payments = 1/4 3/20 3/20 3/20 3/20 3/20 ; at most 3 queries per search
