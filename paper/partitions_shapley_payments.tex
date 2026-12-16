@@ -1,0 +1,762 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks,hyperfootnotes=false,pdftitle={How Many Partitions Must We Observe? Estimating Shapley Payments with Externalities},pdfauthor={Tohid Atashbar}]{hyperref}
+\usepackage{etoolbox}
+\DeclareTextCommandDefault{\textasteriskcentered}{\ensuremath{*}}
+\DeclareTextCommandDefault{\textbullet}{\ensuremath{\bullet}}
+\DeclareTextCommandDefault{\textsection}{\ensuremath{\mathsection}}
+\DeclareTextCommandDefault{\textdagger}{\ensuremath{\dagger}}
+\DeclareTextCommandDefault{\textdaggerdbl}{\ensuremath{\ddagger}}
+\renewcommand{\baselinestretch}{1.213}
+\AtBeginEnvironment{table}{\renewcommand{\baselinestretch}{1}\selectfont}
+\AtBeginEnvironment{tabular}{\renewcommand{\baselinestretch}{1}\selectfont}
+\makeatletter
+\renewcommand\@biblabel[1]{}
+\renewenvironment{thebibliography}[1]{\section*{References}%
+  \list{}{\usecounter{enumiv}\setlength{\labelwidth}{0pt}\setlength{\labelsep}{0pt}\setlength{\leftmargin}{1.5em}%
+  \setlength{\itemindent}{-1.5em}\setlength{\itemsep}{3pt}\setlength{\parsep}{0pt}}%
+  \sloppy\clubpenalty4000\widowpenalty4000\sfcode`\.=\@m}{\endlist}
+\makeatother
+\setlength{\emergencystretch}{3em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{plain}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\Pr}
+\newcommand{\Sh}{\operatorname{Sh}}
+\newcommand{\N}{N}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\cW}{\mathcal W}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\one}{\mathbf 1}
+\title{How Many Partitions Must We Observe?\\[6pt] \large Estimating Shapley Payments with Externalities}
+\author{Tohid Atashbar\thanks{The views expressed in this paper are those of the author and do not necessarily
+represent the views of the IMF, its Executive Board, or IMF management.}}
+\date{Version 1.0, 16 December 2026\\[2pt] Not yet peer reviewed}
+\begin{document}
+\maketitle
+\begin{abstract}
+How much information about outsiders is needed to divide a fixed surplus? We study the allocation of Macho-Stadler, P\'erez-Castrillo and Wettstein (MPW) for games in partition function form, when one observation reveals the worth of every block of one chosen partition of the players. Even when the worth of every coalition facing only single outsiders is supplied in advance, a deterministic procedure needs a number of further observations exponential in the number of players $n$ to guarantee a fixed small additive error, while a randomized procedure needs a number of order $\log n$. The lower bounds are attained by binary games in which entry of a player never lowers a coalition's worth and mergers are superadditive, for either sign of externalities. They count the unobserved worths that are forced by the observed winning coalitions. The randomized procedure locates a pivotal entrant by binary search. If entry cannot lower worth whatever the outsiders do, the supplied worths alone determine the payments up to a minimax error of $(2+o(1))/n$, and of order $1/n$ if externalities have a common sign. For games without restrictions we derive the exact exponential rate of the deterministic number of observations.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Shapley value; partition function form; externalities; query complexity; random permutations; Ewens distribution.
+
+\noindent\textbf{JEL codes:} C71, C63, D62.
+
+\section{Introduction}\label{sec:intro}
+Suppose a regulator knows what each potential consortium of firms earns when all remaining firms act alone. Two of the remaining firms might instead merge. Their merger could help the consortium, by coordinating complementary investments, or harm it, by concentrating purchasing power. Even a complete table of worths with single outsiders leaves these effects unobserved. How many further market configurations must be valued before the grand surplus can be divided accurately?
+
+We take the division rule as given: the value of Macho-Stadler, P\'erez-Castrillo and Wettstein (2007), which averages a coalition's worth over the configurations of the outsiders with fixed weights and then applies the Shapley (1953) formula. A single observation is generous here. It reveals the worth of every block in one chosen partition of the players, and the analyst may choose the next partition after seeing the answers. We count only these additional observations. Reading a supplied table with exponentially many entries, or finding a good design, can itself be expensive; the results concern information, not computing time.
+
+The results turn on what happens to the outsiders when a coalition grows. Under \emph{entry}, a coalition that gains a member does at least as well provided the remaining outsiders keep their arrangement. An observed winning coalition then forces some larger coalitions to win as well, but most relevant configurations remain undetermined. Under \emph{strong entry}, every larger coalition does at least as well under every outsider configuration. The uncertainty along any increasing chain of coalitions then has a total budget of one, and a constant error becomes an error of order $1/n$.
+
+\paragraph{Results.} (i) Under entry and merger superadditivity, with externalities of a common known sign, a deterministic procedure needs $\exp(\Theta(n))$ additional observations for a fixed additive error below $1/4$ (positive externalities) or below $(1-\log2)/4$ (negative externalities), while a randomized procedure needs $\Theta(\log n)$ (Theorem~\ref{th:sep}). The lower bounds hold already for games with worths zero and one. (ii) Under strong entry and merger superadditivity, the supplied worths alone give a minimax error between $(2-o(1))/n$ and $2/n$ (Theorem~\ref{th:strong}), and between $(1-1/(n-r)!)/n$ and $1/n$, with $r=\lfloor n/2\rfloor+1$, when externalities have a common sign, known or not (Theorem~\ref{th:signed}). (iii) Without restrictions on the game, the smallest deterministic error with $\lfloor e^{cn}\rfloor$ observations tends to the probability that the entropy of the Poisson--Dirichlet frequencies with parameter one exceeds $c$ (Theorem~\ref{th:rate}); adaptive designs do no better than fixed ones (Theorem~\ref{th:box}); and randomized sampling still needs only $\Theta(\log n)$ observations (Theorem~\ref{th:nosign}).
+
+The main difficulty in the lower bounds is consistency across observations. Raising one worth can force other worths to rise when players enter or outsiders merge. Sections~\ref{sec:sep} and~\ref{sec:count} construct completions that respect these implications. Positive and negative externalities are treated separately, because coarsening a partition and refining it produce very different families of forced configurations.
+
+Section~\ref{sec:lit} relates the paper to earlier work, and Section~\ref{sec:model} sets out the model. Sections~\ref{sec:sep}--\ref{sec:upper} prove Theorem~\ref{th:sep}. Sections~\ref{sec:strong} and~\ref{sec:signed} treat strong entry. Section~\ref{sec:limits} collects the limits of the results. Appendix~\ref{app:box} treats games without restrictions, and Appendix~\ref{app:programs} describes the programs that check the finite constructions.
+
+\section{Relation to earlier work}\label{sec:lit}
+\emph{The allocation.} The rule studied here is the value of Macho-Stadler, P\'erez-Castrillo and Wettstein (2007): the Shapley (1953) value of the game in which each coalition receives its worth averaged over the partitions of the outsiders, with weights $\prod_{T}(|T|-1)!/(n-|S|)!$ (their average approach). The coefficient of each cell in a player's payment, used in Appendix~\ref{app:box}, is the one given in their characterization (Theorem~2 and equation~(3) of the 2004 working-paper version; the numbering of the journal version may differ). Skibski, Michalak and Wooldridge (2013) observed that these weights are the probabilities of the cycle partition of a uniform random permutation. Casajus, Funaki and Huettner (2024) identified them with the Ewens distribution with parameter one, connected the rule to a potential computed from this random partition, and described the deletion of a player as a step of the uniform Chinese restaurant process; we use their representation and this consistency property (Lemma~\ref{lem:cycles}(c)). Skibski, Michalak and Wooldridge (2018) derive the same value, which they call the stochastic Shapley value, from the Chinese restaurant process. The estimator that uses only the projection in Sections~\ref{sec:strong} and~\ref{sec:signed} is the externality-free value of de Clippel and Serrano (2008), who also derive bounds on payoffs around it. Here the rule is fixed, and the uncertainty comes from games that agree with all observations: two games can have identical worths with single outsiders and the same grand worth, yet imply different payments under the same rule.
+
+\emph{Sampling.} Maleki, Tran-Thanh, Hines, Rahwan and Rogers (2013) bound the error of sampling-based estimates of the Shapley value, and Bachrach, Markakis, Resnick, Procaccia, Rosenschein and Saberi (2010) give confidence intervals for power indices from random samples. For games in partition function form, Skibski, Michalak and Wooldridge (2013, Section~4, Algorithm~1) sample a uniform order together with a partition formed by the cycles of a second uniform permutation, and record each player's change of worth along the resulting path; for the MPW weights this is the path of Section~\ref{sec:upper}. Under entry the realized worth is nondecreasing along the path, and the procedure of Section~\ref{sec:upper} locates one player by binary search on it, with at most $\lceil\log_2n\rceil$ observations per draw instead of one per player; the binary search and the query bounds are the subject of this paper. Writing a nondecreasing path with values in $[0,1]$ as an average over thresholds is elementary. Estimators in which one sampled coalition updates the estimates of all players are studied by Kolpaczki, Bengs, Muschalik and H\"ullermeier (2024) and Li and Yu (2024); the size distribution proportional to $1/\sqrt{s(n-s)}$ used in Appendix~\ref{app:box} is the one proposed by Li and Yu (2024, Proposition~1). Taking coordinate medians over independent runs and then restoring efficiency, as at the end of Appendix~\ref{app:box}, follows Liben-Nowell, Sharp, Wexler and Woods (2012, Section~4).
+
+\emph{Lower bounds for queries.} Bachrach et al.\ (2010, Theorem~3) show that a deterministic algorithm needs $\Omega(2^n/\sqrt n)$ coalition queries to approximate the Banzhaf index within $c/\sqrt n$, while random sampling needs polynomially many (their Theorem~2 and Corollary~1), and that randomized algorithms cannot reach superpolynomial accuracy with polynomially many queries (their Theorem~4 and Corollary~2). Liben-Nowell et al.\ (2012) show that no deterministic algorithm with polynomially many queries approximates the Shapley value of monotone supermodular games within a factor $1\pm1/(2n)$ (Theorem~5), and that polynomially many queries cannot separate zero from nonzero values for monotone superadditive games (Theorem~8); the theorem numbers are those of the authors' manuscript. These results concern characteristic-function games, accuracy that shrinks with $n$, and an oracle returning the worth of one coalition. The bounds of Sections~\ref{sec:sep} and~\ref{sec:count} concern a fixed additive error relative to a unit grand worth, an oracle returning the worths of all blocks of one partition, and a free projection that already reveals every worth of an externality-free game; the obstruction comes from the outsider partitions. Merger superadditivity is, in characteristic-function games, weaker than supermodularity.
+
+\emph{Random permutations.} The normalized cycle lengths of a uniform permutation, listed by the cycle of the least remaining player, converge to the stick-breaking (GEM) sequence with parameter one, whose decreasing rearrangement has the Poisson--Dirichlet law (Shepp and Lloyd, 1966; Kingman, 1975; Pitman, 2006, Chapter~3). The mean of the entropy $H$ of Appendix~\ref{app:box} equals $\psi(2)-\psi(1)=1$, with $\psi$ the digamma function; this is the case $d=0$, $\alpha=1$ of equation~(12) of Archer, Park and Pillow (2014). Lemma~\ref{lem:In} uses only the bound $\E H\le1$.
+
+\section{Model}\label{sec:model}
+\subsection{Partitions and embedded coalitions}
+Let $\N$ be a set of $n\ge2$ players. A \emph{partition} of a set $A$ is a set of nonempty, pairwise disjoint sets, called blocks, whose union is $A$; the empty set has the single partition $\emptyset$. For a partition $Q$ of $A$ and a set $B\subseteq A$, the \emph{restriction} $Q|_B=\{C\cap B: C\in Q,\ C\cap B\ne\emptyset\}$ is a partition of $B$. For partitions $Q,Q'$ of the same set, $Q\preceq Q'$ means that every block of $Q$ lies in some block of $Q'$; we then say that $Q'$ is \emph{coarser} than $Q$ and $Q$ is \emph{finer} than $Q'$, equality included. The \emph{discrete} partition $D_A$ of $A$ consists of the singletons of $A$. A partition of $\N$ is \emph{proper} if it has at least two blocks; the only partition of $\N$ that is not proper is the \emph{grand partition} $\{\N\}$.
+
+An \emph{embedded coalition}, or \emph{cell}, is a pair $(S,Q)$ of a nonempty coalition $S\subseteq\N$ and a partition $Q$ of $\N\setminus S$. Each cell belongs to exactly one partition of $\N$, namely $\{S\}\cup Q$; conversely, each block $S$ of a partition $P$ of $\N$ defines the cell $(S,P\setminus\{S\})$. A cell $(S,Q)$ is a \emph{projection cell} if $Q=D_{\N\setminus S}$.
+
+\begin{lemma}\label{lem:restrict}
+Let $Q,Q'$ be partitions of a set $A$ and $C\subseteq B\subseteq A$. Then $(Q|_B)|_C=Q|_C$, and $Q\preceq Q'$ implies $Q|_B\preceq Q'|_B$.
+\end{lemma}
+\begin{proof}
+The blocks of $(Q|_B)|_C$ are the nonempty sets $(D\cap B)\cap C=D\cap C$ with $D\in Q$, which are the blocks of $Q|_C$. If $Q\preceq Q'$ and $D\cap B$ is a block of $Q|_B$, choose $D'\in Q'$ with $D\subseteq D'$; then $D\cap B\subseteq D'\cap B$, which is a block of $Q'|_B$.
+\end{proof}
+
+\subsection{Games and classes}
+A \emph{game} is a function $w$ that assigns to every cell a worth $w(S,Q)\in[0,1]$, with grand worth $w(\N,\emptyset)=1$. A game is \emph{binary} if all its worths are zero or one. We use the following conditions.
+
+\emph{Entry.} $w(S,Q)\le w(T,Q|_{\N\setminus T})$ for every cell $(S,Q)$ and every $T$ with $S\subsetneq T\subseteq\N$. Players join while the remaining outsiders keep their arrangement.
+
+\emph{Merger superadditivity.} For every partition $P$ of $\N$ and every collection $\mathcal C\subseteq P$ of at least two blocks, with union $U$,
+\[
+ \sum_{C\in\mathcal C}w(C,P\setminus\{C\})\le w\big(U,P\setminus\mathcal C\big).
+\]
+All other blocks stay fixed. The condition is imposed for collections of any size.
+
+\emph{Sign.} Externalities are \emph{positive} if $w(S,Q)\le w(S,Q')$ whenever $Q\preceq Q'$, and \emph{negative} if $w(S,Q)\ge w(S,Q')$ whenever $Q\preceq Q'$.
+
+\emph{Strong entry.} $w(S,Q)\le w(T,R)$ for all cells $(S,Q)$ and $(T,R)$ with $S\subsetneq T$. Strong entry implies entry.
+
+We write $\cG^+$ and $\cG^-$ for the classes of games with entry, merger superadditivity and positive, respectively negative, externalities; $\cG^{\rm s}$ for the class of games with strong entry and merger superadditivity; $\cG^{\rm s}_+$ and $\cG^{\rm s}_-$ for the games in $\cG^{\rm s}$ with positive, respectively negative, externalities; and $\cG^{\rm s}_\pm=\cG^{\rm s}_+\cup\cG^{\rm s}_-$. In $\cG^{\rm s}$ the sign may differ across coalitions.
+
+\subsection{The target: random permutations and the MPW value}
+For a finite set $A$ with $m\ge1$ elements and a partition $Q$ of $A$, let
+\[
+ p_A(Q)=\frac{\prod_{B\in Q}(|B|-1)!}{m!},
+\]
+and $p_\emptyset(\emptyset)=1$. This is the \emph{cycle law}: $p_A(Q)$ is the probability that the cycles of a uniform random permutation of $A$ form the partition $Q$, since exactly $\prod_{B\in Q}(|B|-1)!$ permutations have these cycles. It is the Ewens distribution with parameter one. We use natural logarithms unless a base is indicated, and write $H_m=\sum_{s=1}^m1/s\le1+\log m$.
+
+\begin{lemma}\label{lem:cycles}
+Let $Q$ have the cycle law on a set $A$ with $m\ge1$ elements.
+\begin{enumerate}
+\item[(a)] For $1\le s\le m$ the expected number of blocks of size $s$ is $1/s$. The expected number of blocks is $H_m$.
+\item[(b)] For a fixed $o\in A$, the size of the block containing $o$ is uniform on $\{1,\dots,m\}$. Given that size $s$, the block is uniform among the $\binom{m-1}{s-1}$ sets of size $s$ containing $o$, and the other blocks form a partition with the cycle law on the rest of $A$.
+\item[(c)] For every nonempty $B\subseteq A$ the restriction $Q|_B$ has the cycle law on $B$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Work with a uniform random permutation $\sigma$ of $A$ whose cycles form $Q$.
+
+(a) For a fixed set $C\subseteq A$ of size $s$, exactly $(s-1)!(m-s)!$ permutations have $C$ as a cycle. There are $\binom ms$ such sets, so the expected number of cycles of size $s$ is $\binom ms(s-1)!(m-s)!/m!=1/s$. Summing over $s$ gives $H_m$.
+
+(b) For a fixed set $C\ni o$ of size $s$, the permutations in which $C$ is the cycle of $o$ number $(s-1)!(m-s)!$, and their restrictions to $A\setminus C$ run once through all permutations of $A\setminus C$. There are $\binom{m-1}{s-1}$ such sets, so each size $s$ has probability $\binom{m-1}{s-1}(s-1)!(m-s)!/m!=1/m$. Given the size, every such set $C$ is equally likely, and the permutation outside $C$ is uniform.
+
+(c) It suffices to delete one element $a$ and then repeat. Map $\sigma$ to the permutation $\sigma'$ of $A\setminus\{a\}$ that skips $a$: $\sigma'(\sigma^{-1}(a))=\sigma(a)$ if $\sigma(a)\ne a$, and $\sigma'=\sigma$ elsewhere. The cycles of $\sigma'$ are the cycles of $\sigma$ with $a$ removed, empty cycles dropped, so they form $Q|_{A\setminus\{a\}}$. Every permutation of $A\setminus\{a\}$ has exactly $m$ preimages: $a$ can be inserted after any of the other $m-1$ elements in its cycle, or form a cycle of its own. Hence $\sigma'$ is uniform.
+\end{proof}
+Part (c) is the consistency of the uniform Chinese restaurant process under deletion of a player (Casajus, Funaki and Huettner, 2024, equation~(8) and Lemma~11 in arXiv version~2).
+
+Given a game $w$, define the characteristic function
+\[
+ v_w(S)=\sum_{Q}p_{\N\setminus S}(Q)\,w(S,Q)\quad(\emptyset\ne S\subseteq\N),\qquad v_w(\emptyset)=0,
+\]
+the sum running over all partitions $Q$ of $\N\setminus S$; in particular $v_w(\N)=1$. The \emph{MPW allocation} of $w$ is $x(w)=\Sh(v_w)$, where for a characteristic function $v$ with $v(\emptyset)=0$
+\begin{equation}\label{eq:shapley}
+ \Sh_i(v)=\sum_{S\subseteq\N\setminus\{i\}}\frac{|S|!\,(n-|S|-1)!}{n!}\big(v(S\cup\{i\})-v(S)\big).
+\end{equation}
+These are the weights of Macho-Stadler, P\'erez-Castrillo and Wettstein (2007) in the representation of Casajus, Funaki and Huettner (2024).
+
+\begin{lemma}\label{lem:shapley}
+Let $v$ be a characteristic function with $v(\emptyset)=0$, fix a player $i$, and let $A_t$ be a uniformly random $t$-subset of $\N\setminus\{i\}$. Then
+\[
+ \Sh_i(v)=\frac1n\sum_{t=0}^{n-1}\E\big[v(A_t\cup\{i\})-v(A_t)\big],
+ \qquad \sum_{i\in\N}\Sh_i(v)=v(\N).
+\]
+Equivalently, if the players arrive in a uniformly random order and $A_i$ is the set of players arriving before $i$, then $\Sh_i(v)=\E[v(A_i\cup\{i\})-v(A_i)]$.
+\end{lemma}
+\begin{proof}
+The weight of a set $S$ of size $t$ in~(\ref{eq:shapley}) is $\frac1n\binom{n-1}t^{-1}$, which is $1/n$ times the probability that $A_t=S$. In a uniform arrival order the number of predecessors of $i$ is uniform on $\{0,\dots,n-1\}$, and given that number the set of predecessors is uniform; this gives the second form. Along each arrival order the marginal contributions add up to $v(\N)-v(\emptyset)=v(\N)$, which gives the sum.
+\end{proof}
+
+\subsection{Information and procedures}
+The estimator receives the \emph{projection} $d_w(S)=w(S,D_{\N\setminus S})$ for every nonempty $S\subsetneq\N$ free of charge, together with $d_w(\emptyset)=0$ and the grand worth $d_w(\N)=1$. A \emph{query} names a partition $P$ of $\N$ and returns the worth $w(B,P\setminus\{B\})$ of every block $B\in P$. Querying the grand partition returns only the known grand worth, so only proper partitions are informative. Queries beyond the projection are called \emph{additional}; all counts below are counts of additional queries.
+
+A \emph{deterministic procedure} with budget $k$ chooses its first query as a function of the projection, each later query as a function of the projection and of all earlier answers, stops after at most $k$ queries, and outputs an estimate $\widehat x\in\mathbb R^{\N}$ that is a function of everything observed. Procedures are thus adaptive. A \emph{randomized procedure} with budget $k$ is a deterministic procedure with budget $k$ that may in addition depend on a random seed drawn independently of the game; the budget applies on every run. The error is $\|\widehat x-x(w)\|_\infty=\max_i|\widehat x_i-x_i(w)|$.
+
+\begin{definition}\label{def:complexity}
+For a class $\cG$ of games and $\epsilon>0$, let $K_{\rm det}(\cG,\epsilon)$ be the smallest $k$ such that some deterministic procedure with budget $k$ has error at most $\epsilon$ on every game in $\cG$, and let $K_{\rm rand}(\cG,\epsilon)$ be the smallest $k$ such that some randomized procedure with budget $k$ has error at most $\epsilon$ with probability at least $2/3$ on every game in $\cG$, the probability being over the seed for the fixed game.
+\end{definition}
+
+The order of quantifiers in the randomized case is: one procedure, then every game, then probability over the seed. For a deterministic procedure, two games that produce the same projection and the same answers receive the same estimate; if their payments to some player differ by more than $2\epsilon$, the error on one of them exceeds $\epsilon$. All lower bounds below use this observation. The upper bounds below use procedures whose estimates are \emph{budget balanced}, $\sum_i\widehat x_i=1$; the lower bounds allow arbitrary estimates. Constants hidden in $\Theta(\cdot)$ may depend on $\epsilon$ but not on $n$.
+
+\section{Separation under entry and mergers}\label{sec:sep}
+\begin{theorem}\label{th:sep}
+Let $\cG=\cG^+$ and $\epsilon_0=1/4$, or $\cG=\cG^-$ and $\epsilon_0=(1-\log2)/4$. For every $0<\epsilon<\epsilon_0$ there are $c=c(\epsilon)>0$ and $n_0=n_0(\epsilon)$ such that for all $n\ge n_0$
+\begin{align*}
+ e^{cn}&<K_{\rm det}(\cG,\epsilon)\le\big(2e^{2/\epsilon}\big)^n,\\
+ \log_2(2n/3)&\le K_{\rm rand}(\cG,\epsilon)\le\lceil3/\epsilon^2\rceil\lceil\log_2n\rceil .
+\end{align*}
+One may take any $c<\theta h(\theta)$ with $\theta=(1-4\epsilon)/8$ in the positive case, and any $c<\theta\log(1+4\theta)$ with $\theta=\big((1-\log2)/2-2\epsilon\big)/4$ in the negative case, where $h$ is the binary entropy of Lemma~\ref{lem:binom}; $n_0$ also depends on $\epsilon$. Thus $K_{\rm det}=\exp(\Theta(n))$ and $K_{\rm rand}=\Theta(\log n)$, with constants that depend on $\epsilon$. The lower bounds hold already when the games are restricted to binary games of the class. The upper bounds hold for every $\epsilon>0$ and $n\ge2$, use budget-balanced estimates, and use neither the projection, nor merger superadditivity, nor the sign: the deterministic upper bound holds for every game, and the randomized upper bound uses only entry.
+\end{theorem}
+\begin{center}
+\begin{tabular}{lccc}\toprule
+Externalities & Sufficient range & Deterministic & Randomized\\\midrule
+Positive & $0<\epsilon<1/4$ & $\exp(\Theta(n))$ & $\Theta(\log n)$\\
+Negative & $0<\epsilon<(1-\log 2)/4$ & $\exp(\Theta(n))$ & $\Theta(\log n)$\\\bottomrule
+\end{tabular}
+\end{center}
+The ranges of $\epsilon$ are sufficient for the lower bounds; we do not claim that their endpoints are optimal. The lower bounds are proved in this section and the next, and the upper bounds in Section~\ref{sec:upper}.
+
+\subsection{Winning sets closed under entry}
+A coalition $S$ is a \emph{strict majority} if $|S|>n/2$. A partition of $\N$ has at most one strict-majority block. For a set $\cW$ of cells write $\one_\cW$ for the binary function that equals one exactly on $\cW$.
+
+\begin{lemma}\label{lem:closed}
+Let $\cW$ be a set of cells such that (i) every $(S,Q)\in\cW$ has $S$ a strict majority, (ii) $(\N,\emptyset)\in\cW$, (iii) $(S,Q)\in\cW$ and $S\subsetneq T$ imply $(T,Q|_{\N\setminus T})\in\cW$, and (iv) $(S,Q)\in\cW$ and $Q\preceq Q'$ imply $(S,Q')\in\cW$. Then $\one_\cW\in\cG^+$. If (iv) is replaced by (iv$'$): $(S,Q)\in\cW$ and $Q'\preceq Q$ imply $(S,Q')\in\cW$, then $\one_\cW\in\cG^-$.
+\end{lemma}
+\begin{proof}
+The worths lie in $\{0,1\}$ and the grand worth is one by (ii). Entry is (iii) and the sign condition is (iv), respectively (iv$'$). For merger superadditivity let $\mathcal C\subseteq P$ be a collection of at least two blocks of a partition $P$, with union $U$. By (i) at most one block of $P$ has worth one. If no block in $\mathcal C$ has worth one, the left side is zero. Otherwise let $B\in\mathcal C$ have worth one and put $Q=P\setminus\{B\}$. The blocks of $\mathcal C$ other than $B$ are blocks of $Q$, so $Q|_{\N\setminus U}=P\setminus\mathcal C$. Since $B\subsetneq U$, (iii) gives $(U,P\setminus\mathcal C)\in\cW$, so both sides equal one.
+\end{proof}
+
+The base games are, for $L=\lceil(\log n)^2\rceil$ and $A=\lfloor n/4\rfloor$,
+\begin{align*}
+ b^+(S,Q)&=\one\{S\text{ is a strict majority and }Q\text{ has at most }L\text{ blocks}\},\\
+ b^-(S,Q)&=\one\{S\text{ is a strict majority and every block of }Q\text{ has at most }A\text{ elements}\}.
+\end{align*}
+Their winning sets satisfy the conditions of Lemma~\ref{lem:closed}: restriction and coarsening do not increase the number of blocks, and restriction and refinement do not increase block sizes. Hence $b^+\in\cG^+$ and $b^-\in\cG^-$. Both are symmetric under relabelings of the players, so $x_i(b^\pm)=1/n$ for every $i$ by Lemma~\ref{lem:shapley}.
+
+\subsection{Seeds, forced cells and completions}
+Fix a sign and write $b$ and $\cW$ for the base game and its winning set. A \emph{seed set} is any set $\Sigma\subseteq\cW$. A cell $(S,Q)$ is \emph{forced} by $\Sigma$ if there is a seed $(T,R)\in\Sigma$ with $T\subseteq S$ and
+\[
+ R|_{\N\setminus S}\preceq Q\ \ \text{(positive case)},\qquad Q\preceq R|_{\N\setminus S}\ \ \text{(negative case)}.
+\]
+Equality is allowed, so every seed is forced. Write $\cF(\Sigma)$ for the set of forced cells. For a player $j$, the \emph{completion} is
+\[
+ w_j(S,Q)=b(S,Q)\,\one\{j\in S\ \text{or}\ (S,Q)\in\cF(\Sigma)\}.
+\]
+
+\begin{lemma}\label{lem:completion}
+For every seed set $\Sigma$ and player $j$, the completion $w_j$ is a binary game in the class of $b$, $w_j\le b$, and $w_j=b$ on every seed and on every cell of $b$-worth zero.
+\end{lemma}
+\begin{proof}
+Let $\cW_j=\{(S,Q)\in\cW:\ j\in S\text{ or }(S,Q)\in\cF(\Sigma)\}$, so $w_j=\one_{\cW_j}$. We check the conditions of Lemma~\ref{lem:closed}. Condition (i) holds because $\cW_j\subseteq\cW$, and (ii) because $j\in\N$. For (iii), let $(S,Q)\in\cW_j$ and $S\subsetneq T$. Then $(T,Q|_{\N\setminus T})\in\cW$. If $j\in S$ then $j\in T$. Otherwise $(S,Q)$ is forced by a seed $(T_0,R)$ with $T_0\subseteq S\subseteq T$. In the positive case $R|_{\N\setminus S}\preceq Q$, and Lemma~\ref{lem:restrict} gives $R|_{\N\setminus T}=(R|_{\N\setminus S})|_{\N\setminus T}\preceq Q|_{\N\setminus T}$, so $(T,Q|_{\N\setminus T})$ is forced by the same seed. The negative case is the same with the order reversed. For (iv) in the positive case, let $(S,Q)\in\cW_j$ and $Q\preceq Q'$. Then $(S,Q')\in\cW$, and if $(S,Q)$ is forced by $(T_0,R)$ then $R|_{\N\setminus S}\preceq Q\preceq Q'$, so $(S,Q')$ is forced. Condition (iv$'$) in the negative case is analogous. The remaining statements follow from the definition, since seeds lie in $\cW$ and are forced.
+\end{proof}
+
+\begin{lemma}\label{lem:gap}
+For every seed set $\Sigma$ and player $j$,
+\[
+ x_j(w_j)-\frac1n=\frac1n\sum_{1\le m<n/2}\E_S\Big[\Prb_Q\big\{b(S,Q)=1,\ (S,Q)\notin\cF(\Sigma)\big\}\Big],
+\]
+where $S$ is a uniformly random set of $n-m$ players not containing $j$, and given $S$ the partition $Q$ of the $m$ players outside $S$ has the cycle law.
+\end{lemma}
+\begin{proof}
+The games $w_j$ and $b$ differ only on cells $(S,Q)$ with $j\notin S$, $b(S,Q)=1$ and $(S,Q)\notin\cF(\Sigma)$, where $w_j=0<1=b$. Hence $v_{w_j}(S)=v_b(S)$ if $j\in S$, and $v_b(S)-v_{w_j}(S)=\Prb_Q\{b(S,Q)=1,(S,Q)\notin\cF(\Sigma)\}$ if $j\notin S$. In~(\ref{eq:shapley}) for player $j$, only the terms $-v(S)$ with $j\notin S$ change. By Lemma~\ref{lem:shapley} the weight of a set $S$ of size $n-m$ is $1/n$ times the probability that a uniformly random $(n-m)$-subset of $\N\setminus\{j\}$ equals $S$. Finally $b(S,Q)=1$ requires $|S|>n/2$, that is $m<n/2$, and $|S|\le n-1$ gives $m\ge1$. Together with $x_j(b)=1/n$ this gives the formula.
+\end{proof}
+
+The right side of Lemma~\ref{lem:gap} is called the \emph{gap} of $\Sigma$ (it does not depend on $j$ when $\Sigma$ is symmetric, and in general we bound it uniformly in $j$).
+
+\subsection{Reduction to counting}
+\begin{lemma}\label{lem:det}
+Let a deterministic procedure with budget $k$ be run on $b$. Let $\Sigma$ consist of all projection cells in $\cW$ and of the cells in $\cW$ that belong to queried partitions; it contains at most $k$ cells that are not projection cells. If the gap of $\Sigma$ exceeds $2\epsilon$ for some $j$, the procedure has error larger than $\epsilon$ on $b$ or on $w_j$.
+\end{lemma}
+\begin{proof}
+Each queried partition has at most one strict-majority block, hence at most one cell in $\cW$. By Lemma~\ref{lem:completion}, $w_j$ agrees with $b$ on every projection cell (projection cells of $b$-worth one are seeds, the others have worth zero in both games) and on every cell of every partition queried in the run on $b$. By induction on the number of queries, the procedure run on $w_j$ makes the same queries, receives the same answers and outputs the same estimate $\widehat x$ as on $b$. Then $|\widehat x_j-x_j(b)|+|\widehat x_j-x_j(w_j)|\ge x_j(w_j)-x_j(b)>2\epsilon$, so one of the two errors exceeds $\epsilon$.
+\end{proof}
+
+\begin{lemma}\label{lem:rand}
+Let $\Sigma_0$ be the set of projection cells in $\cW$ and suppose its gap $g$ exceeds $2\epsilon$. If a randomized procedure with budget $k$ has error at most $\epsilon$ with probability at least $2/3$ on each of the completions $w_1,\dots,w_n$ built from $\Sigma_0$, then $2^k\ge2n/3$.
+\end{lemma}
+\begin{proof}
+\emph{Step 1: payments.} The set $\Sigma_0$ and the game $b$ are invariant under all relabelings, so $w_j$ is invariant under the relabelings that fix $j$, and $w_{j'}$ is a relabeling of $w_j$. Hence $g$ does not depend on $j$, $x_j(w_j)=1/n+g$, and by Lemma~\ref{lem:shapley} every other player receives $(1-x_j(w_j))/(n-1)=1/n-g/(n-1)$. So $x_j(w_j)-x_i(w_j)=gn/(n-1)>2\epsilon$ for $i\ne j$.
+
+\emph{Step 2: identification.} If $\|\widehat x-x(w_j)\|_\infty\le\epsilon$, then $\widehat x_j\ge x_j(w_j)-\epsilon>x_i(w_j)+\epsilon\ge\widehat x_i$ for all $i\ne j$, so $j$ is the unique player with the largest estimate.
+
+\emph{Step 3: few transcripts.} All $w_j$ have the projection of $b$ (Lemma~\ref{lem:completion}). In a queried partition only the strict-majority block, if any, can have positive worth, and its worth is zero or one; so for a given partition there are at most two possible answers across the $w_j$. Fix the seed. The procedure becomes a decision tree of depth at most $k$ with at most two branches at each query, hence with at most $2^k$ leaves, and each leaf outputs one estimate, which by Step 2 is correct for at most one $j$. So for each fixed seed the procedure succeeds on at most $2^k$ of the $n$ games.
+
+\emph{Step 4: averaging.} Summing the success probabilities over $j$ and exchanging sum and expectation over the seed gives $2n/3\le\sum_j\Prb\{\text{success on }w_j\}=\E[\#\{j:\text{success on }w_j\}]\le2^k$.
+\end{proof}
+
+\section{How many cells can the seeds force?}\label{sec:count}
+It remains to show that the gap is large when $k\le e^{cn}$. We bound, for each fixed $S$, the probability that $Q$ is forced; all bounds hold uniformly in $S$ and in $j$. The following estimate is standard.
+
+\begin{lemma}\label{lem:binom}
+Let $h(a)=-a\log a-(1-a)\log(1-a)$ be the binary entropy. For integers $1\le s\le m$,
+\[
+ \frac1{s\binom ms}\le(m+1)\,e^{-m h(s/m)} .
+\]
+If $0<a<1/2$ and $a\le s/m\le1-a$, then $h(s/m)\ge h(a)$.
+\end{lemma}
+\begin{proof}
+The binomial law with $m$ trials and success probability $s/m$ has $m+1$ outcomes, and $s$ is a most likely one, so $\binom ms(s/m)^s(1-s/m)^{m-s}\ge1/(m+1)$. Since $(s/m)^s(1-s/m)^{m-s}=e^{-mh(s/m)}$, this gives $\binom ms\ge e^{mh(s/m)}/(m+1)$, and $s\ge1$. The function $h$ is concave and symmetric about $1/2$, so its minimum on $[a,1-a]$ is $h(a)$.
+\end{proof}
+
+\subsection{Positive externalities}
+\begin{lemma}\label{lem:pos}
+Let $b=b^+$, fix $0<\eta<1/2$, $0<a<1/4$ and $0<c<\eta\,h(a)$, and let $\Sigma$ consist of the projection cells in $\cW$ and at most $e^{cn}$ further cells of $\cW$. Then the gap of $\Sigma$ is at least
+\[
+ \Big(\frac12-\eta-\frac1n\Big)\Big(1-2a-\frac{1+\log n}{L}-\frac2{\eta n}-L^L(n+1)\,e^{-n(\eta h(a)-c)}\Big)
+\]
+for every $n$ with $\eta n>L$ and $(1/2-\eta)n\ge1$. As $n\to\infty$ this tends to $(1/2-\eta)(1-2a)$.
+\end{lemma}
+\begin{proof}
+Fix $m$ with $\eta n\le m<n/2$, a set $S$ of $n-m$ players and a player $o\notin S$; let $Q$ have the cycle law on $\N\setminus S$.
+
+\emph{Step 1: projection seeds force nothing here.} A projection seed $(T,D_{\N\setminus T})$ lies in $\cW$ only if $n-|T|\le L$. If it forces $(S,Q)$ then $T\subseteq S$, so $m\le n-|T|\le L<\eta n$, which is excluded.
+
+\emph{Step 2: the base game wins with high probability.} By Lemma~\ref{lem:cycles}(a) the expected number of blocks of $Q$ is $H_m\le1+\log n$, so by Markov's inequality $\Prb\{b(S,Q)=0\}=\Prb\{Q\text{ has more than }L\text{ blocks}\}\le(1+\log n)/L$.
+
+\emph{Step 3: a typical partition is unlikely.} Let $E$ be the event that the block of $Q$ containing $o$ has size $s$ with $am\le s\le(1-a)m$. By Lemma~\ref{lem:cycles}(b) this size is uniform on $\{1,\dots,m\}$; fewer than $am$ values lie below $am$ and at most $am+1$ above $(1-a)m$, so $\Prb(E^c)\le2a+1/m\le2a+2/(\eta n)$. For a fixed partition $Q_0\in E$ whose block containing $o$ is $C$, with $|C|=s$, the event $Q=Q_0$ implies that the block of $o$ is $C$, which by Lemma~\ref{lem:cycles}(b) has probability $\frac1m\binom{m-1}{s-1}^{-1}=\frac1{s\binom ms}$. By Lemma~\ref{lem:binom}, $p_{\N\setminus S}(Q_0)\le(m+1)e^{-mh(a)}\le(n+1)e^{-\eta nh(a)}$.
+
+\emph{Step 4: one queried seed forces few partitions.} Let $(T,R)\in\Sigma$ be a seed that is not a projection cell, with $T\subseteq S$. Since $(T,R)\in\cW$, $R$ has at most $L$ blocks, and so has $R'=R|_{\N\setminus S}$. The partitions $Q$ with $R'\preceq Q$ are obtained by grouping the $\ell\le L$ blocks of $R'$, so there are at most $\ell^\ell\le L^L$ of them.
+
+\emph{Step 5: union bound.} By Steps 1, 3 and 4,
+\[
+ \Prb\{(S,Q)\in\cF(\Sigma)\}\le\Prb(E^c)+\sum_{(T,R)}\ \sum_{Q_0\in E,\ R|_{\N\setminus S}\preceq Q_0}p_{\N\setminus S}(Q_0)
+ \le2a+\frac2{\eta n}+e^{cn}L^L(n+1)e^{-\eta nh(a)} .
+\]
+With Step 2, $\Prb\{b(S,Q)=1,(S,Q)\notin\cF(\Sigma)\}$ is at least the second factor of the bound in the statement. Summing over the at least $n/2-\eta n-1\ge0$ integers $m$ in $[\eta n,n/2)$, dividing by $n$ (Lemma~\ref{lem:gap}) and dropping the other values of $m$ gives the bound; if the second factor is negative, the bound is nonpositive and holds trivially. Finally $\log(L^L)=L\log L=O((\log n)^2\log\log n)=o(n)$ and $\eta h(a)>c$, so the last term tends to zero, as do $(1+\log n)/L$ and $2/(\eta n)$.
+\end{proof}
+The construction is asymptotic. It needs $L<\eta n<n/2$, and $L=\lceil(\log n)^2\rceil$ is not small for moderate $n$: for $n=20$, $L=9$ while $n/2=10$.
+
+\subsection{Negative externalities}
+\begin{lemma}\label{lem:neg}
+Let $b=b^-$ with $A=\lfloor n/4\rfloor$, fix $0<\eta<1/4$, $0<\beta<1/4$ and $0<c<\beta\log(1+4\eta)$, and let $\Sigma$ consist of the projection cells in $\cW$ and at most $e^{cn}$ further cells of $\cW$. Then the gap of $\Sigma$ is at least
+\[
+ \frac1n\sum_{A+\eta n\le m<n/2}\Big(1-\log\frac mA-\frac{\beta n}m-\frac1{m!}-(1+4\eta)\,e^{-n(\beta\log(1+4\eta)-c)}\Big),
+\]
+and its limit inferior as $n\to\infty$ is at least $\int_{1/4+\eta}^{1/2}\big(1-\log(4t)-\beta/t\big)\,dt$.
+\end{lemma}
+\begin{proof}
+Coalitions with fewer than $A+\eta n$ outsiders are left out of the bound, which is allowed since every term of the gap is nonnegative. For $m\le A$ this is necessary: a single queried seed whose outsider block contains $\N\setminus S$ forces every partition of $\N\setminus S$.
+
+Fix $m$ with $A+\eta n\le m<n/2$, a set $S$ of $n-m$ players and $o\notin S$; let $Q$ have the cycle law on $\N\setminus S$.
+
+\emph{Step 1: projection seeds force only the projection cell.} If a projection seed $(T,D_{\N\setminus T})$ forces $(S,Q)$, then $Q\preceq D_{\N\setminus S}$, so $Q$ is discrete. This has probability $1/m!$.
+
+\emph{Step 2: the base game wins with high probability.} By Lemma~\ref{lem:cycles}(a) and Markov's inequality, the probability that some block of $Q$ has more than $A$ elements is at most $\sum_{s=A+1}^m1/s\le\int_A^m dx/x=\log(m/A)$.
+
+\emph{Step 3: one queried seed.} Let $(T,R)\in\Sigma$ be a seed that is not a projection cell, with $T\subseteq S$, and $R'=R|_{\N\setminus S}$. Since $(T,R)\in\cW$, every block of $R'$ has at most $A$ elements; let $R'_o$ be the block containing $o$. If $Q\preceq R'$, the block $C$ of $Q$ containing $o$ lies in $R'_o$. By Lemma~\ref{lem:cycles}(b), given $|C|=s$ the set $C\setminus\{o\}$ is uniform among the $(s-1)$-subsets of the other $m-1$ players, so
+\[
+ \Prb\{C\subseteq R'_o\mid |C|=s\}\le\binom{A-1}{s-1}\Big/\binom{m-1}{s-1}=\prod_{i=0}^{s-2}\frac{A-1-i}{m-1-i}\le\Big(\frac Am\Big)^{s-1},
+\]
+the binomial coefficient being zero if $s>A$. Since $A\le n/4$ and $m\ge A+\eta n$, we have $m/A\ge1+\eta n/A\ge1+4\eta$. Hence for $s\ge\beta n$ the probability is at most $(1+4\eta)^{1-\beta n}$.
+
+\emph{Step 4: union bound.} The size of $C$ is uniform on $\{1,\dots,m\}$, so $\Prb\{|C|<\beta n\}\le\beta n/m$. With Steps 1 and 3,
+\[
+ \Prb\{(S,Q)\in\cF(\Sigma)\}\le\frac1{m!}+\frac{\beta n}m+e^{cn}(1+4\eta)^{1-\beta n},
+\]
+and $e^{cn}(1+4\eta)^{1-\beta n}=(1+4\eta)e^{-n(\beta\log(1+4\eta)-c)}$. With Step 2 and Lemma~\ref{lem:gap} this gives the displayed bound.
+
+\emph{Step 5: the limit.} The last term in the sum is at most $(1+4\eta)e^{-n(\beta\log(1+4\eta)-c)}$, and $1/m!\le1/\lfloor n/4\rfloor!$; after division by $n$ and summation over fewer than $n$ values of $m$ both contribute $o(1)$. Write $t=m/n$. Then $\log(m/A)=\log(4t)+\log(n/(4A))$ with $0\le\log(n/(4A))\le\log(n/(n-4))\to0$, and $\beta n/m=\beta/t$. The sum of $\frac1n(1-\log(4t)-\beta/t)$ over the values $t=m/n$ in $[A/n+\eta,1/2)$, spaced $1/n$ apart, is a Riemann sum of a continuous function on $[1/4+\eta,1/2]$, and $A/n\to1/4$. This gives the limit.
+\end{proof}
+
+\subsection{Proof of the lower bounds of Theorem~\ref{th:sep}}
+\emph{Positive case.} Let $0<\epsilon<1/4$ and $\theta=(1-4\epsilon)/8\in(0,1/8)$. Take $\eta=a=\theta$. Then $(1/2-\eta)(1-2a)=\frac12(1-2\theta)^2\ge\frac12-2\theta=\frac14+\epsilon>2\epsilon$. Take any $c\in(0,\theta h(\theta))=(0,\eta h(a))$. By Lemma~\ref{lem:pos} there is $n_0$ such that for $n\ge n_0$ every seed set made of the projection cells in $\cW$ and at most $e^{cn}$ further cells has gap larger than $2\epsilon$. For a deterministic procedure with budget $k\le e^{cn}$, Lemma~\ref{lem:det} applies to the seed set it generates, so its error exceeds $\epsilon$ on a binary game of $\cG^+$; hence $K_{\rm det}(\cG^+,\epsilon)>e^{cn}$. The seed set $\Sigma_0$ of projection cells alone is covered by the same bound, so Lemma~\ref{lem:rand} gives $K_{\rm rand}(\cG^+,\epsilon)\ge\log_2(2n/3)$.
+
+\emph{Negative case.} Let $0<\epsilon<(1-\log2)/4$. Since
+\[
+ \int_{1/4}^{1/2}\big(1-\log(4t)\big)\,dt=\frac14-\frac14\int_1^2\log u\,du=\frac14-\frac{2\log2-1}4=\frac{1-\log 2}2>2\epsilon,
+\]
+we may put $\theta=\big((1-\log2)/2-2\epsilon\big)/4>0$ and $\eta=\beta=\theta<1/4$. The integrand $1-\log(4t)$ is at most one, and $\int_{1/4}^{1/2}dt/t=\log2$, so
+\[
+ \int_{1/4+\eta}^{1/2}\Big(1-\log(4t)-\frac\beta t\Big)dt\ge\frac{1-\log2}2-\eta-\beta\log2>\frac{1-\log2}2-2\theta=2\epsilon+2\theta>2\epsilon .
+\]
+Take any $c\in(0,\theta\log(1+4\theta))=(0,\beta\log(1+4\eta))$. Lemma~\ref{lem:neg} gives $n_0$ beyond which every such seed set has gap larger than $2\epsilon$, and the conclusion follows as in the positive case. The constants $\eta,a,\beta$ and $c$ are fixed before $n$ grows. \qed
+
+\section{Two procedures completing Theorem~\ref{th:sep}}\label{sec:upper}
+\subsection{Randomized search for a pivotal player}
+Draw independently a uniform arrival order of the players, a uniform random permutation of $\N$ whose cycles form a partition $P$, and a uniform threshold $U$ on $(0,1)$. Let $S_t$ be the set of the first $t$ arrivals, and put
+\[
+ Y_0=0,\qquad Y_t=w\big(S_t,P|_{\N\setminus S_t}\big)\quad(1\le t\le n).
+\]
+The \emph{pivotal search} finds the first $t$ with $Y_t\ge U$ by binary search and reports the $t$-th arrival. It keeps an interval $(l,u]$ with $Y_l<U\le Y_u$, starting from $(0,n]$; while $u-l>1$ it queries the partition $\{S_t\}\cup P|_{\N\setminus S_t}$ for $t=\lfloor(l+u)/2\rfloor$, reads $Y_t$, and replaces $l$ or $u$ by $t$. It uses at most $\lceil\log_2n\rceil$ queries. The path $(Y_t)$, read at every $t$, is the sampler of Skibski, Michalak and Wooldridge (2013, Section~4, Algorithm~1) for the MPW value; the binary search uses entry.
+
+\begin{lemma}\label{lem:pivot}
+If $w$ satisfies entry, the pivotal search reports player $i$ with probability exactly $x_i(w)$. In particular $x(w)\ge0$.
+\end{lemma}
+\begin{proof}
+\emph{Step 1: monotone path.} Worths are nonnegative and $Y_n=w(\N,\emptyset)=1$. For $1\le t<n$, $S_t\subsetneq S_{t+1}$ and $P|_{\N\setminus S_{t+1}}=(P|_{\N\setminus S_t})|_{\N\setminus S_{t+1}}$ by Lemma~\ref{lem:restrict}, so entry gives $Y_t\le Y_{t+1}$. Hence $0=Y_0\le Y_1\le\dots\le Y_n=1$, the first $t$ with $Y_t\ge U$ exists, and binary search finds it.
+
+\emph{Step 2: conditional law.} Given the order and $P$, the $t$-th arrival is reported exactly when $Y_{t-1}<U\le Y_t$, which has probability $Y_t-Y_{t-1}$.
+
+\emph{Step 3: averaging over the partition.} Fix the arrival order, and let $t$ be the position of $i$, so $S_{t-1}=A_i$ is the set of players arriving before $i$. By Lemma~\ref{lem:cycles}(c), $P|_{\N\setminus S}$ has the cycle law on $\N\setminus S$ for every nonempty $S\subsetneq\N$, and it is independent of the order. Hence $\E[Y_t\mid\text{order}]=v_w(A_i\cup\{i\})$ and $\E[Y_{t-1}\mid\text{order}]=v_w(A_i)$, including the cases $A_i=\emptyset$ and $A_i\cup\{i\}=\N$.
+
+\emph{Step 4: averaging over the order.} By Lemma~\ref{lem:shapley} the probability of reporting $i$ is $\E[v_w(A_i\cup\{i\})-v_w(A_i)]=x_i(w)$.
+\end{proof}
+
+\begin{proposition}\label{prop:rand}
+For every class of games with entry, every $\epsilon>0$ and $n\ge2$, the empirical frequencies $\widehat x$ of the players reported by $M=\lceil3/\epsilon^2\rceil$ independent pivotal searches are budget balanced and satisfy $\Prb\{\|\widehat x-x(w)\|_\infty\le\epsilon\}\ge2/3$, with at most $M\lceil\log_2 n\rceil$ queries. The projection is not used.
+\end{proposition}
+\begin{proof}
+By Lemma~\ref{lem:pivot} the counts are multinomial with $M$ trials and probabilities $x(w)$, so $\E\|\widehat x-x\|_2^2=\sum_ix_i(1-x_i)/M=(1-\sum_ix_i^2)/M\le1/M$. By Markov's inequality, $\Prb\{\|\widehat x-x\|_\infty>\epsilon\}\le\Prb\{\|\widehat x-x\|_2^2>\epsilon^2\}\le1/(M\epsilon^2)\le1/3$. The frequencies sum to one.
+\end{proof}
+
+\subsection{Deterministic truncation}
+\begin{lemma}\label{lem:entropy}
+If $Q$ has the cycle law on a set $A$ with $m\ge1$ elements, then $\E[-\log p_A(Q)]\le2m$.
+\end{lemma}
+\begin{proof}
+By definition $-\log p_A(Q)=\log m!-\sum_{B\in Q}\log((|B|-1)!)$. By Lemma~\ref{lem:cycles}(a),
+\[
+ \E[-\log p_A(Q)]=\log m!-\sum_{s=1}^m\frac{\log((s-1)!)}s .
+\]
+Comparing $\sum_{k=2}^s\log k$ with $\int_1^s\log x\,dx$ gives $\log s!\ge s\log s-s+1\ge s\log s-s$, so $\log((s-1)!)=\log s!-\log s\ge s\log s-s-\log s$. Since $\log m!=\sum_{s=1}^m\log s$, the expectation is at most $\sum_{s=1}^m(1+\log(s)/s)\le2m$, using $\log s\le s$.
+\end{proof}
+
+\begin{proposition}\label{prop:det}
+For every $\epsilon>0$ and $n\ge2$ there is a deterministic procedure with at most $(2e^{2/\epsilon})^n$ queries whose budget-balanced estimate has error at most $\epsilon$ on every game. The projection is not used.
+\end{proposition}
+\begin{proof}
+\emph{Step 1: design.} Put $C=2/\epsilon$. For each nonempty $S\subsetneq\N$ list the partitions $Q$ of $\N\setminus S$ with $p_{\N\setminus S}(Q)\ge e^{-Cn}$; there are at most $e^{Cn}$, since these probabilities sum to at most one. Query the partition $\{S\}\cup Q$ for each of them. At most $2^ne^{Cn}=(2e^{2/\epsilon})^n$ queries are made.
+
+\emph{Step 2: estimated worths.} Set $\widehat v(S)=\sum_Qp_{\N\setminus S}(Q)\widehat w(S,Q)$, where $\widehat w=w$ on observed cells and $\widehat w=1/2$ on the others, and $\widehat v(\emptyset)=0$, $\widehat v(\N)=1$. Each unobserved cell contributes an error of at most $1/2$, and by Markov's inequality and Lemma~\ref{lem:entropy} the unobserved partitions have total probability $\Prb\{-\log p_{\N\setminus S}(Q)>Cn\}\le2m/(Cn)\le2/C$, with $m=n-|S|$. Hence $|\widehat v(S)-v_w(S)|\le1/C$ for every $S$.
+
+\emph{Step 3: payments.} Output $\widehat x=\Sh(\widehat v)$. Each marginal contribution in~(\ref{eq:shapley}) changes by at most $2/C$, and the weights of player $i$ sum to one, so $\|\widehat x-x(w)\|_\infty\le2/C=\epsilon$. By Lemma~\ref{lem:shapley}, $\sum_i\widehat x_i=\widehat v(\N)=1$.
+\end{proof}
+Propositions~\ref{prop:rand} and~\ref{prop:det} are the upper bounds of Theorem~\ref{th:sep}, which is now proved. The randomized procedure samples a single player with exactly the target distribution, whereas a deterministic procedure must guard against many unobserved configurations at once. The comparison concerns observations only: the deterministic procedure enumerates exponentially many partitions.
+
+\section{Strong entry changes the answer}\label{sec:strong}
+For a class $\cG$ let
+\[
+ R(\cG)=\inf_{\widehat x}\ \sup_{w\in\cG}\ \|\widehat x(d_w)-x(w)\|_\infty ,
+\]
+the infimum running over all functions $\widehat x$ of the projection; this is the minimax error with no additional query. For a coalition $S\neq\emptyset$ define its \emph{range} $I(S)=[\min_Qw(S,Q),\max_Qw(S,Q)]$, and put $I(\emptyset)=[0,0]$; note $I(\N)=[1,1]$.
+
+\begin{lemma}\label{lem:chain}
+Let $w$ satisfy strong entry and let $\emptyset=S_0\subsetneq S_1\subsetneq\dots\subsetneq S_k$. The ranges $I(S_0),\dots,I(S_k)$ are ordered, $\max I(S_l)\le\min I(S_{l+1})$, and their lengths sum to at most one. If $f(S)=v_w(S)-d_w(S)$, then $|f(S)|\le|I(S)|$ for every $S$.
+\end{lemma}
+\begin{proof}
+For $l\ge1$ the order is strong entry; for $l=0$ it holds because worths are nonnegative. Ordered intervals in $[0,1]$ have total length at most $\max I(S_k)-\min I(S_0)\le1$. Both $v_w(S)$, an average of worths of $S$, and $d_w(S)$ lie in $I(S)$, which gives the last claim.
+\end{proof}
+
+\begin{theorem}\label{th:strong}
+For every $n\ge5$, with $r=\lfloor n/2\rfloor+1$,
+\[
+ \frac1{2n}\sum_{s\in(r,\,r+1,\,r+1,\,r+2)}\Big(1-\frac1{(n-s)!}\Big)\ \le\ R(\cG^{\rm s})\ \le\ \frac2n ,
+\]
+where the size $r+1$ is counted twice and terms with $n-s\le1$ vanish. Hence $R(\cG^{\rm s})=(2+o(1))/n$. The upper bound is attained by $\widehat x=\Sh(d_w)$, the externality-free value of de Clippel and Serrano (2008), and holds without merger superadditivity.
+\end{theorem}
+\begin{proof}
+\emph{Step 1: upper bound.} Let $f=v_w-d_w$, so $f(\emptyset)=f(\N)=0$ and $x(w)-\Sh(d_w)=\Sh(f)$ by linearity. Fix $i$ and a uniform arrival order of the other players, with prefixes $A_0=\emptyset\subsetneq A_1\subsetneq\dots\subsetneq A_{n-1}=\N\setminus\{i\}$. Both $(A_t)$ and $(A_t\cup\{i\})$, preceded by $\emptyset$ in the second case, are chains, so by Lemma~\ref{lem:chain} $\sum_t|f(A_t)|\le1$ and $\sum_t|f(A_t\cup\{i\})|\le1$. By Lemma~\ref{lem:shapley},
+\[
+ |\Sh_i(f)|=\Big|\frac1n\E\sum_{t=0}^{n-1}\big(f(A_t\cup\{i\})-f(A_t)\big)\Big|\le\frac2n .
+\]
+Merger superadditivity was not used.
+
+\emph{Step 2: the matching pair.} Fix a player $i$ and put $\tau(S)=r+\one\{i\notin S\}$. Define two binary games $w^+$ and $w^-$ by $w^\pm(\N,\emptyset)=1$ and, for $S\ne\N$:
+\begin{itemize}
+\item with discrete outsiders, both pay $\one\{|S|>\tau(S)\}$;
+\item with outsiders not discrete, both pay $0$ if $|S|<\tau(S)$ and $1$ if $|S|>\tau(S)+1$;
+\item with outsiders not discrete and $|S|\in\{\tau(S),\tau(S)+1\}$, $w^+$ pays $\one\{i\in S\}$ and $w^-$ pays $\one\{i\notin S\}$.
+\end{itemize}
+The two games have the same projection.
+
+\emph{Step 3: ranges.} Coalitions containing $i$ have $\tau=r$, the others $\tau=r+1$. Reading off the definition, the ranges are $\{0\}$ below size $\tau$ and $\{1\}$ above size $\tau+1$, and at sizes $\tau,\tau+1$:
+\begin{center}
+\begin{tabular}{lcccc}\toprule
+ & \multicolumn{2}{c}{$i\in S$} & \multicolumn{2}{c}{$i\notin S$}\\
+ & size $r$ & size $r+1$ & size $r+1$ & size $r+2$\\\midrule
+$w^+$ & $[0,1]$ & $\{1\}$ & $\{0\}$ & $[0,1]$\\
+$w^-$ & $\{0\}$ & $[0,1]$ & $[0,1]$ & $\{1\}$\\\bottomrule
+\end{tabular}
+\end{center}
+(an entry $[0,1]$ becomes a single point if no nondiscrete outsider partition exists).
+
+\emph{Step 4: strong entry.} Let $S\subsetneq T$. If both or neither contain $i$, the ranges above are ordered by size, and $|S|<|T|$. Otherwise $i\notin S$ and $i\in T$. If $\max I(S)>0$, then $|S|\ge r+2$ in $w^+$ and $|S|\ge r+1$ in $w^-$; so $|T|\ge r+3$, respectively $|T|\ge r+2$, and $T$ has range $\{1\}$. Hence $\max I(S)\le\min I(T)$ in all cases.
+
+\emph{Step 5: merger superadditivity.} Only strict majorities have positive worth, since $r>n/2$, so at most one block of a partition has positive worth. If it belongs to a merged collection, the union strictly contains it and has worth one by strong entry; otherwise the sum of merged worths is zero. Both games lie in $\cG^{\rm s}$, and the grand coalition has worth one by definition.
+
+\emph{Step 6: the payment difference.} Let $g=v_{w^+}-v_{w^-}$. A partition of $m$ players is discrete with probability $1/m!$. For $i\in S$: at size $r$, $v_{w^+}(S)=1-1/(n-r)!$ and $v_{w^-}(S)=0$; at size $r+1$, $v_{w^+}(S)=1$ and $v_{w^-}(S)=1/(n-r-1)!$. For $i\notin S$: at size $r+1$, $v_{w^+}(S)=0$ and $v_{w^-}(S)=1-1/(n-r-1)!$; at size $r+2$, $v_{w^+}(S)=1/(n-r-2)!$ and $v_{w^-}(S)=1$. Elsewhere $g=0$. By Lemma~\ref{lem:shapley} with $t=|A_t|$,
+\[
+ x_i(w^+)-x_i(w^-)=\frac1n\sum_{t=0}^{n-1}\big(g(t+1,\text{in})-g(t,\text{out})\big)
+ =\frac1n\sum_{s\in(r,r+1,r+1,r+2)}\Big(1-\frac1{(n-s)!}\Big),
+\]
+where $g(s,\text{in})$ and $g(s,\text{out})$ denote the value of $g$ at size $s$ with and without $i$; all four contributions are nonnegative. Any common estimate has error at least half this difference on one of the two games. As $n\to\infty$, $n-r-2\to\infty$, so the lower bound is $(2-o(1))/n$.
+\end{proof}
+The pair uses externalities of both signs: in $w^+$ coarsening helps coalitions of size $r$ containing $i$ and hurts coalitions of size $r+2$ without $i$. The next section shows that the leading constant halves when this freedom is removed.
+
+\section{A common sign halves the leading error}\label{sec:signed}
+\begin{theorem}\label{th:signed}
+Let $n\ge5$ and $r=\lfloor n/2\rfloor+1$. Each of $R(\cG^{\rm s}_+)$, $R(\cG^{\rm s}_-)$ and $R(\cG^{\rm s}_\pm)$ lies in
+\[
+ \Big[\frac1n\Big(1-\frac1{(n-r)!}\Big),\ \frac1n\Big].
+\]
+The upper bound is attained on $\cG^{\rm s}_\pm$ by the externality-free value $\Sh(d_w)$ of de Clippel and Serrano (2008), which does not use the sign. Thus the same bounds hold whether or not the estimator is told which sign holds; they show that disclosure is immaterial to leading order only, and they do not exclude that the exact minimax errors with and without disclosure differ for small $n$.
+\end{theorem}
+\begin{proof}
+\emph{Step 1: upper bound.} Under positive externalities the discrete partition is the finest, so $w(S,Q)\ge d_w(S)$ for all $Q$, and $f=v_w-d_w\ge0$. Under negative externalities $f\le0$. Take the two chains of Step~1 of Theorem~\ref{th:strong}. By Lemma~\ref{lem:chain} the sums $\sum_tf(A_t)$ and $\sum_tf(A_t\cup\{i\})$ both lie in $[0,1]$, or both in $[-1,0]$. Their difference has absolute value at most one, so $\Sh(d_w)$ has error at most $1/n$ on $\cG^{\rm s}_+\cup\cG^{\rm s}_-$. Only the comparison of each worth with the projection was used.
+
+\emph{Step 2: the matching pairs.} Fix $i$. In both games $w^A,w^B$ every coalition of size below $r$ has worth zero and every coalition of size above $r$ has worth one, whatever the outsiders. At size $r$, with discrete outsiders both games pay $0$ in the positive class and $1$ in the negative class; with outsiders not discrete, $w^A$ pays $\one\{i\in S\}$ and $w^B$ pays $\one\{i\notin S\}$. Since $n-r\ge2$ for $n\ge5$, nondiscrete outsider partitions exist at size $r$.
+
+\emph{Step 3: membership in the classes.} Worths change with the outsider partition only at size $r$, and only between the discrete partition and the others; in the positive class from $0$ to a value in $\{0,1\}$, in the negative class from $1$ to a value in $\{0,1\}$. So the sign condition holds. Ranges are $\{0\}$ below size $r$, contained in $[0,1]$ at size $r$, and $\{1\}$ above, which gives strong entry. Merger superadditivity follows as in Step~5 of Theorem~\ref{th:strong}, since only strict majorities have positive worth. The projections of $w^A$ and $w^B$ coincide.
+
+\emph{Step 4: the payment difference.} The characteristic functions differ only at size $r$: for $i\in S$, $v_{w^A}(S)-v_{w^B}(S)=1-1/(n-r)!$, and for $i\notin S$ it is $-(1-1/(n-r)!)$; the contributions of the discrete partition cancel. By Lemma~\ref{lem:shapley} the difference enters for player $i$ at predecessor size $r-1$ (after entry) and with the opposite sign at predecessor size $r$ (before entry), so
+\[
+ x_i(w^A)-x_i(w^B)=\frac2n\Big(1-\frac1{(n-r)!}\Big).
+\]
+Any common estimate has error at least half of this. The pair lies in $\cG^{\rm s}_+$, respectively $\cG^{\rm s}_-$, and in $\cG^{\rm s}_\pm$.
+\end{proof}
+A common sign, disclosed or not, thus halves the leading constant under strong entry, although it leaves the exponential lower bound of Theorem~\ref{th:sep} intact under entry. For $n=20$, $r=11$ and the error with a common sign lies between $(1-1/9!)/20$ and $1/20$. The bounds concern absolute shares of a unit grand worth; they give no relative control for a player whose payment is close to zero.
+
+\section{Limits}\label{sec:limits}
+\emph{Ranges of the error.} The lower bounds of Theorem~\ref{th:sep} are proved for $\epsilon<1/4$ (positive externalities) and $\epsilon<(1-\log2)/4$ (negative externalities). These ranges are sufficient; we do not claim that the endpoints are optimal, and nothing is proved for larger $\epsilon$. Errors that vanish with $n$ are not treated.
+
+\emph{Constants.} The constants $c(\epsilon)$ and $n_0(\epsilon)$ depend on $\epsilon$ and are not optimized. Theorem~\ref{th:sep} determines the deterministic number of queries under entry only up to the constant in the exponent; the exact exponent is not identified. The randomized bounds $\log_2(2n/3)$ and $\lceil3/\epsilon^2\rceil\lceil\log_2n\rceil$ differ by a factor that depends on $\epsilon$.
+
+\emph{Information, not computation.} All counts are counts of observations. The deterministic procedure of Proposition~\ref{prop:det} enumerates exponentially many partitions, and Theorem~\ref{th:box} says nothing about how hard it is to find an optimal design.
+
+\emph{Observation model and weights.} One query reveals the worth of every block of one partition, and the projection is supplied free in the lower bounds. The results refer to the MPW weights, the cycle law of a uniform permutation; other laws over outsider partitions can change the probability carried by forced cells. The lower bounds need not apply if an observation reveals an expected worth over many configurations.
+
+\emph{Strong entry.} Theorems~\ref{th:strong} and~\ref{th:signed} concern the projection alone, with no additional query. In Theorem~\ref{th:strong} the pair uses externalities of both signs across coalitions. In Theorem~\ref{th:signed} the lower bound $(1-1/(n-r)!)/n$ and the upper bound $1/n$ differ for every finite $n$.
+
+\emph{Adaptivity and randomness.} Adaptive designs do no better than fixed designs for unrestricted games (Theorem~\ref{th:box}); whether feedback lowers the deterministic exponent under entry is open. The randomized bounds assume ideal randomness and a success probability of $2/3$.
+
+\emph{Scale.} Errors are absolute errors in units of a grand worth of one; no relative guarantee is given for small payments.
+
+\emph{Finite checks.} The programs of Appendix~\ref{app:programs} check finite constructions and identities for small player sets; they do not verify any asymptotic statement.
+
+\section{Conclusion}\label{sec:conclusion}
+The unrestricted rate of Theorem~\ref{th:rate} is a benchmark for the restricted classes: the design of its proof works for every game, so the smallest deterministic budget $K_n$ for error $\epsilon$ in any class satisfies $\limsup_nn^{-1}\log K_n\le c_\epsilon$. The completions of Theorem~\ref{th:sep} show that an exponential cost remains under entry, but they do not identify its exponent. For unrestricted games the choice between an adaptive and a fixed deterministic design is immaterial (Theorem~\ref{th:box}); whether feedback improves the rate under entry is open.
+
+The free projection can be decisive. Without restrictions on the game its worst-case error tends to one (Corollary~\ref{cor:proj}). Under strong entry the error vanishes at rate $1/n$, even when changes in the organization of the outsiders help one coalition and hurt another. Between these extremes, under entry, the projection alone fails for the fixed small errors of Theorem~\ref{th:sep}, and only randomized sampling recovers the payments with few observations.
+
+\section{How this work was carried out}\label{sec:ai}
+
+{\sloppy The modeling work in this paper was carried out by the author with the use of two AI systems, Astra~6.3 (OpenAI) and Claude Fable~5.2 (Anthropic), under the author's direction and step-by-step guidance. The author chose the problem, directed the work at each stage, decided which results to pursue and set the standards of verification. Under that direction the AI systems were used to derive and check the proofs, to write the programs, to run the computations and to draft the text. The author has read the statements of the results and followed the overall structure of the proofs, but has not checked every argument line by line. The line-by-line verification was delegated to a second AI system, Claude Fable 5.2, which checked the arguments separately and corrected them where needed. The author is responsible for the content and for any errors. The results have not yet been peer reviewed.\par}
+
+\textbf{Status of the claims:} \emph{Proved in the text:} Lemmas~\ref{lem:restrict}--\ref{lem:chain}, Propositions~\ref{prop:rand} and~\ref{prop:det}, Theorems~\ref{th:sep}--\ref{th:signed}, and in Appendix~\ref{app:box} Lemmas~\ref{lem:coef}--\ref{lem:atoms}, Theorems~\ref{th:box}--\ref{th:nosign} and Corollaries~\ref{cor:mass} and~\ref{cor:proj}. \emph{Proved and checked by exact computation:} for small player sets, the completions of Section~\ref{sec:sep}, the restriction property of Lemma~\ref{lem:cycles}(c), the exact law of the pivotal search (Lemma~\ref{lem:pivot}), the matching pairs of Theorems~\ref{th:strong} and~\ref{th:signed}, the coefficients of Lemma~\ref{lem:coef}, Corollaries~\ref{cor:mass} and~\ref{cor:proj}, and the radii of Table~\ref{tab:radii} (Appendix~\ref{app:programs}). \emph{Computed:} the five-player sampling demonstration (floating point). \emph{Taken from the literature:} the MPW value and its representation through the cycle law (Macho-Stadler, P\'erez-Castrillo and Wettstein, 2007; Casajus, Funaki and Huettner, 2024), the Shapley formula, the inequalities of Markov, Chebyshev and Hoeffding, and the portmanteau theorem for convergence in distribution.
+
+\textbf{Limits:} They are listed in Section~\ref{sec:limits}. In short: the ranges of the error are sufficient, not optimal; constants depend on the error and are not optimized; the counts measure information, not computing time; the results refer to the MPW weights and to observations of one partition at a time.
+
+{\sloppy\textbf{Programs and saved outputs:} The programs and their saved outputs are at \url{https://github.com/tatashbar/partitions-shapley-payments-externalities}. Appendix~\ref{app:programs} describes them, and the file \texttt{code/README.md} gives the command and the run time of each.\par}
+
+\appendix
+\renewcommand{\thetheorem}{A.\arabic{theorem}}
+\renewcommand{\thelemma}{A.\arabic{lemma}}
+\renewcommand{\thecorollary}{A.\arabic{corollary}}
+\setcounter{theorem}{0}\setcounter{lemma}{0}\setcounter{corollary}{0}
+\section{Games without restrictions}\label{app:box}
+In this appendix the games are all functions $w$ on cells with values in $[0,1]$ and grand worth one; the worths of different cells are unrelated. A set $\Phi$ of cells may be supplied free; the cases of interest are $\Phi=\emptyset$ and $\Phi$ the set of projection cells. Let $\mathcal R_n(k)$ be the smallest error, over all games, that a deterministic procedure with budget $k$ can guarantee when $\Phi=\emptyset$, and $\mathcal R_n^{\rm proj}(k)$ the same when the projection is free.
+
+\subsection{The independent box}
+For a proper partition $P$ of $\N$ and a block $S\in P$, write $w(S,P)$ for $w(S,P\setminus\{S\})$ and $s=|S|$.
+
+\begin{lemma}\label{lem:coef}
+For every game, $x_i(w)=\frac1n+\sum_P\sum_{S\in P}a_{iSP}\,w(S,P)$, the outer sum running over the proper partitions, with
+\[
+ a_{iSP}=p_\N(P)\quad(i\in S),\qquad a_{iSP}=-\frac s{n-s}\,p_\N(P)\quad(i\notin S).
+\]
+\end{lemma}
+\begin{proof}
+In~(\ref{eq:shapley}) the worth $v(S)$ of a coalition with $1\le s\le n-1$ appears with weight $(s-1)!(n-s)!/n!$ for each $i\in S$ (as $v(S\setminus\{i\}\cup\{i\})$) and with weight $-s!(n-s-1)!/n!$ for each $i\notin S$; $v(\N)=1$ appears with weight $(n-1)!/n!=1/n$. The cell $(S,P\setminus\{S\})$ enters $v(S)$ with weight $p_{\N\setminus S}(P\setminus\{S\})$, and
+\[
+ p_\N(P)=\frac{(s-1)!\prod_{B\in P\setminus\{S\}}(|B|-1)!}{n!}=\frac{(s-1)!(n-s)!}{n!}\,p_{\N\setminus S}(P\setminus\{S\}).
+\]
+Multiplying gives $a_{iSP}=p_\N(P)$ for $i\in S$, and, since $s!(n-s-1)!=(s-1)!(n-s)!\,s/(n-s)$, $a_{iSP}=-p_\N(P)s/(n-s)$ for $i\notin S$.
+\end{proof}
+These coefficients are those of the characterization of Macho-Stadler, P\'erez-Castrillo and Wettstein (2007); see Section~\ref{sec:lit}.
+
+For a proper partition $P$ put $h_i(P)=\frac12\sum_{S\in P,\,(S,P\setminus\{S\})\notin\Phi}|a_{iSP}|$.
+
+\begin{theorem}\label{th:box}
+For every set $\Phi$ of free cells and every $k\ge0$, the smallest error that a deterministic procedure with budget $k$ can guarantee is
+\[
+ \min_{|\mathcal D|\le k}\ \max_{i\in\N}\ \sum_{P\text{ proper},\,P\notin\mathcal D}h_i(P),
+\]
+the minimum running over sets $\mathcal D$ of proper partitions. It is attained by a fixed (non-adaptive) design, so adaptive procedures do no better.
+\end{theorem}
+\begin{proof}
+\emph{Step 1: upper bound.} Query a minimizing set $\mathcal D$, fill every unobserved cell with $1/2$, and output the MPW allocation of the completed game. By Lemma~\ref{lem:coef} the error at $i$ is $|\sum a_{iSP}(w(S,P)-1/2)|$ over the unobserved cells, which are the cells of partitions outside $\mathcal D$ that are not in $\Phi$; each term is at most $|a_{iSP}|/2$. The estimate is budget balanced because it is the allocation of a game.
+
+\emph{Step 2: lower bound.} Run an arbitrary deterministic procedure with budget $k$ against the adversary who answers $1/2$ for every queried cell and supplies $1/2$ for every free cell. Let $\mathcal D$ be the set of proper partitions it queries, $|\mathcal D|\le k$, and let $i$ maximize $\sum_{P\notin\mathcal D}h_i(P)$. Define two games equal to $1/2$ on all observed cells. On the unobserved cells, the first sets $w=1$ where $a_{iSP}>0$ and $w=0$ where $a_{iSP}<0$; the second does the reverse. Both games are consistent with every answer, so by induction on the queries the procedure behaves identically on them. Their payments to $i$ differ by $\sum|a_{iSP}|=2\sum_{P\notin\mathcal D}h_i(P)$, and one of the two errors is at least half of this. The design $\mathcal D$ that arises in the run is one fixed set, so no procedure beats the best fixed design.
+\end{proof}
+
+\begin{corollary}\label{cor:mass}
+Let $\Phi=\emptyset$. Then $\frac1n\sum_ih_i(P)=p_\N(P)$ for every proper $P$. Consequently, if the set of unqueried proper partitions is invariant under relabelings, all players have the same residual $\sum_{P\notin\mathcal D}h_i(P)$, equal to the probability mass of the unqueried proper partitions; in particular $\mathcal R_n(0)=1-1/n$. For every design the error is at least this mass. Exact recovery requires querying all $B_n-1$ proper partitions, where $B_n$ is the Bell number.
+\end{corollary}
+\begin{proof}
+A block of size $s$ contributes $\frac12\big(s\,p_\N(P)+(n-s)\frac s{n-s}p_\N(P)\big)=s\,p_\N(P)$ to $\sum_ih_i(P)$, and the block sizes sum to $n$. For an invariant family the residuals are equal by symmetry, hence equal to their average. The proper partitions carry total mass $1-p_\N(\{\N\})=1-(n-1)!/n!=1-1/n$. The maximum over players is at least the average. Each $h_i(P)$ is positive, so omitting any proper partition leaves a positive error.
+\end{proof}
+
+\begin{corollary}\label{cor:proj}
+With the projection free,
+\[
+ \mathcal R_n^{\rm proj}(0)=1-\frac1n-\frac1n\sum_{r=1}^{n-1}\frac1{r!}=1-\frac en+o(n^{-1}).
+\]
+\end{corollary}
+\begin{proof}
+The set of projection cells is invariant under relabelings, so at $k=0$ all residuals are equal to their average. A projection cell $(S,D_{\N\setminus S})$ with $|S|=s$ belongs to the partition $P$ made of $S$ and singletons, with $p_\N(P)=(s-1)!/n!$, and contributes $s\,p_\N(P)/n$ to the average (proof of Corollary~\ref{cor:mass}). There are $\binom ns$ such cells for each $1\le s\le n-1$, so the free cells remove
+\[
+ \sum_{s=1}^{n-1}\binom ns\frac{s!}{n\cdot n!}=\frac1n\sum_{s=1}^{n-1}\frac1{(n-s)!}=\frac1n\sum_{r=1}^{n-1}\frac1{r!}
+\]
+from the average $1-1/n$. Since $\sum_{r\ge n}1/r!\le 2/n!$, the sum equals $e-1+o(1)$.
+\end{proof}
+For three players only the three cells of single players in two-block partitions are hidden when the projection is free. Their coefficients in the payment of player 1 are $1/6$, $-1/12$ and $-1/12$, for the singletons $\{1\}$, $\{2\}$ and $\{3\}$. Setting them to $(1,0,0)$ and to $(0,1,1)$, with all visible cells fixed, changes the payment of player 1 by $1/3$, so $\mathcal R_3^{\rm proj}(0)=1/6$. Two players have no hidden cells.
+
+Table~\ref{tab:radii} gives $\mathcal R_n(k)$ for small $n$, computed exactly from Theorem~\ref{th:box} by enumerating all designs. For four players the four largest masses of proper partitions are $1/12$ each, so three queries remove at most mass $1/4$ of the total $3/4$, yet the best design with three queries leaves error $7/12$, above the average lower bound of Corollary~\ref{cor:mass}.
+\begin{table}[ht]
+\centering
+\caption{Optimal radius $\mathcal R_n(k)$ without free cells (exact; Appendix~\ref{app:programs})}\label{tab:radii}
+\small
+\begin{tabular}{crrrrrr}\toprule
+$n$ & $k=0$ & 1 & 2 & 3 & 4 & 5\\\midrule
+3 & $2/3$ & $1/2$ & $3/8$ & $1/6$ & 0 & 0\\
+4 & $3/4$ & $25/36$ & $23/36$ & $7/12$ & $5/12$ & $3/8$\\\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{The exact exponential rate}
+Let $U_1,U_2,\dots$ be independent and uniform on $(0,1)$, $X_j=U_j\prod_{l<j}(1-U_l)$, and
+\[
+ H=\sum_{j\ge1}\phi(X_j),\qquad \phi(x)=-x\log x,\ \phi(0)=0.
+\]
+The sequence $(X_j)$ is the stick-breaking (GEM) representation of the Poisson--Dirichlet frequencies with parameter one, and $H$ is their entropy. Since $\prod_{l\le j}(1-U_l)\to0$ almost surely, $\sum_jX_j=1$. For a partition $P$ of $\N$ drawn from $p_\N$ put $I_n=-\frac1n\log p_\N(P)$.
+
+\begin{lemma}\label{lem:In}
+$I_n$ converges in distribution to $H$, and $\E H\le1$.
+\end{lemma}
+\begin{proof}
+\emph{Step 1: block sizes by stick breaking.} Put $m_1=n$ and, for $j\ge1$, $L_j=\lceil m_jU_j\rceil$ and $m_{j+1}=m_j-L_j$ if $m_j\ge1$, and $L_j=0$, $m_{j+1}=0$ if $m_j=0$. Given $m_j\ge1$, $L_j$ is uniform on $\{1,\dots,m_j\}$. By Lemma~\ref{lem:cycles}(b), applied repeatedly to the least remaining player, the sequence $(L_j)$ has the law of the block sizes of $P$ listed in this order, and given $m_{J+1}=m\ge1$ the sizes $(L_j)_{j>J}$ have the law of the block sizes for $m$ players. Since $I_n$ and the empirical entropy $\widehat H_n=\sum_j\phi(L_j/n)$ depend on $P$ only through its block sizes, we may and do work with this coupling.
+
+\emph{Step 2: convergence of each block.} By induction on $j$, $m_j/n\to\prod_{l<j}(1-U_l)>0$ almost surely, so $m_j\to\infty$ and $L_j/n\to X_j$ almost surely.
+
+\emph{Step 3: uniform tail bound.} Let $\rho=m_{J+1}/n$ and $\psi(r)=r(1+\log(1/r))$, $\psi(0)=0$. For sizes $y_l=L_l/m_{J+1}$ of the remaining blocks, which sum to one, $\phi(\rho y)=\rho\phi(y)+\rho y\log(1/\rho)$, so
+\[
+ \sum_{j>J}\phi(L_j/n)=\rho\sum_l\phi(y_l)+\rho\log(1/\rho).
+\]
+By Lemma~\ref{lem:cycles}(a), for $m$ players $\E\sum_l\phi(y_l)=\sum_{s=1}^m\frac1s\cdot\frac sm\log\frac ms=\frac1m\sum_{s=1}^m\log\frac ms\le\int_0^1\log\frac1x\,dx=1$, the sum being a right Riemann sum of a decreasing function. Hence $\E[\sum_{j>J}\phi(L_j/n)\mid m_{J+1}]\le\psi(\rho)$. Moreover $\E[m_{j+1}\mid m_j]=(m_j-1)/2\le m_j/2$ when $m_j\ge1$, so $\E\rho\le2^{-J}$. The function $\psi$ is concave and nondecreasing on $[0,1]$, so Jensen's inequality gives $\E\sum_{j>J}\phi(L_j/n)\le\psi(2^{-J})=2^{-J}(1+J\log2)$, uniformly in $n$.
+
+\emph{Step 4: tail of the limit.} For $J'>J$, $\sum_{J<j\le J'}\phi(L_j/n)\to\sum_{J<j\le J'}\phi(X_j)$ almost surely, and these sums are bounded by $(J'-J)/e$; by bounded convergence $\E\sum_{J<j\le J'}\phi(X_j)\le\psi(2^{-J})$, and letting $J'\to\infty$, $\E\sum_{j>J}\phi(X_j)\le\psi(2^{-J})$. With $J=0$ this gives $\E H\le1$.
+
+\emph{Step 5: convergence of the empirical entropy.} By Steps 3 and 4, $\E|\widehat H_n-H|\le\E\big|\sum_{j\le J}(\phi(L_j/n)-\phi(X_j))\big|+2\psi(2^{-J})$. The first term tends to zero by Step 2 and bounded convergence, since $\phi$ is bounded and continuous on $[0,1]$. Letting $n\to\infty$ and then $J\to\infty$ gives $\E|\widehat H_n-H|\to0$.
+
+\emph{Step 6: from $\widehat H_n$ to $I_n$.} Comparing $\sum_{k=2}^s\log k$ with $\int_1^s\log x\,dx$ gives $\log s!=s\log s-s+\theta_s$ with $1\le\theta_s\le1+\log s$ for $s\ge1$; hence $\log((s-1)!)=s\log s-s+\theta'_s$ with $|\theta'_s|\le1+\log s$. Since the block sizes sum to $n$,
+\[
+ nI_n=\log n!-\sum_{B\in P}\log((|B|-1)!)=\sum_{B\in P}|B|\log\frac n{|B|}+\theta_n-\sum_{B\in P}\theta'_{|B|}=n\widehat H_n+\theta_n-\sum_{B\in P}\theta'_{|B|}.
+\]
+With $K$ the number of blocks, $|I_n-\widehat H_n|\le(1+K)(1+\log n)/n$, and $\E K=H_n\le1+\log n$ by Lemma~\ref{lem:cycles}(a). So $\E|I_n-\widehat H_n|\le(2+\log n)(1+\log n)/n\to0$. Together with Step 5, $I_n\to H$ in $L^1$ under the coupling, hence in distribution.
+\end{proof}
+Step~2 is the standard convergence of normalized cycle lengths to the stick-breaking sequence (Shepp and Lloyd, 1966; Kingman, 1975; Pitman, 2006), and in fact $\E H=1$ (Archer, Park and Pillow, 2014, equation~(12) with $d=0$, $\alpha=1$).
+
+\begin{lemma}\label{lem:atoms}
+The law of $H$ has no atoms, $H>0$ almost surely, and $\Prb\{\alpha<H<\beta\}>0$ for all $0<\alpha<\beta$. Hence $c\mapsto\Prb\{H>c\}$ is continuous and strictly decreasing on $[0,\infty)$, equal to one at $c=0$ and positive for every $c$.
+\end{lemma}
+\begin{proof}
+\emph{Step 1: decomposition.} Let $H'=\sum_{j\ge2}\phi(X_j/(1-U_1))$. Since $X_j/(1-U_1)=U_j\prod_{2\le l<j}(1-U_l)$, $H'$ is a function of $(U_2,U_3,\dots)$ with the law of $H$, independent of $U_1$. Using $\phi((1-u)y)=(1-u)\phi(y)+(1-u)y\log\frac1{1-u}$ and $\sum_{j\ge2}X_j=1-U_1$,
+\[
+ H=h(U_1)+(1-U_1)H',
+\]
+with $h$ the binary entropy of Lemma~\ref{lem:binom}. Since $0<U_1<1$, $H\ge h(U_1)>0$.
+
+\emph{Step 2: no atoms.} For fixed $y\ge0$ the function $u\mapsto h(u)+(1-u)y$ is strictly concave on $(0,1)$, so it takes each value at most twice. As $U_1$ has a density and is independent of $H'$, $\Prb\{H=c\mid H'=y\}=0$ for every $y$, and $\Prb\{H=c\}=0$.
+
+\emph{Step 3: every interval.} Let $0<\alpha<\beta$ and $\kappa=(\alpha+\beta)/2$. Choose $K\ge2$ with $\log K>\beta$. The entropy of $(1-t)(1,0,\dots,0)+t(1/K,\dots,1/K)$ is continuous in $t\in[0,1]$, zero at $t=0$ and $\log K$ at $t=1$, so some $t\in(0,1)$ gives a vector $q\in(0,1)^K$ with $\sum_jq_j=1$ and entropy $\kappa$. Iterating Step 1, $H=\sum_{j\le K}\phi(X_j)+\rho_K H^{(K)}+\rho_K\log(1/\rho_K)$, where $\rho_K=\prod_{l\le K}(1-U_l)=1-\sum_{j\le K}X_j$ and $H^{(K)}$, a function of $(U_{K+1},U_{K+2},\dots)$, has the law of $H$ and is independent of $(U_1,\dots,U_K)$. The map $(U_1,\dots,U_K)\mapsto(X_1,\dots,X_K)$ is a homeomorphism of $(0,1)^K$ onto $\{x\in(0,1)^K:\sum_jx_j<1\}$, with inverse $U_j=X_j/(1-\sum_{l<j}X_l)$, and $(U_1,\dots,U_K)$ has a positive density. Hence for every $\gamma>0$ the event that $(X_1,\dots,X_K)$ lies within $\gamma$ of $(1-\gamma)q$ in each coordinate has positive probability. Choose $M$ with $\Prb\{H\le M\}>0$, possible because $H$ is finite. On the intersection of the two independent events, $\rho_K\le(K+1)\gamma$, so $\rho_KH^{(K)}+\rho_K\log(1/\rho_K)$ is small, and $\sum_{j\le K}\phi(X_j)$ is close to $\kappa$ by continuity, when $\gamma$ is small. For $\gamma$ small enough $H\in(\alpha,\beta)$ on this event of positive probability.
+
+\emph{Step 4: consequences.} Continuity follows from Step 2, strict decrease from Step 3, the value one at $c=0$ from Step 1, and positivity for every $c$ from Step 3 with $\alpha=c$.
+\end{proof}
+
+\begin{theorem}\label{th:rate}
+For every $c\ge0$,
+\[
+ \lim_{n\to\infty}\mathcal R_n\big(\lfloor e^{cn}\rfloor\big)=\lim_{n\to\infty}\mathcal R^{\rm proj}_n\big(\lfloor e^{cn}\rfloor\big)=\Prb\{H>c\}.
+\]
+For $0<\epsilon<1$ let $K_n(\epsilon)$ be the smallest $k$ with $\mathcal R_n(k)\le\epsilon$, and $c_\epsilon>0$ the unique solution of $\Prb\{H>c_\epsilon\}=\epsilon$. Then $\log K_n(\epsilon)/n\to c_\epsilon$; the same holds with the projection free.
+\end{theorem}
+\begin{proof}
+\emph{Step 1: upper bound.} Let $\mathcal D_c$ be the set of proper partitions with $p_\N(P)\ge e^{-cn}$; it has at most $e^{cn}$ elements, hence at most $\lfloor e^{cn}\rfloor$. The unqueried family is invariant under relabelings because $p_\N(P)$ depends only on the block sizes. By Corollary~\ref{cor:mass} and Theorem~\ref{th:box}, $\mathcal R_n(\lfloor e^{cn}\rfloor)$ is at most the mass of the proper partitions with $p_\N(P)<e^{-cn}$, which is at most $\Prb\{I_n>c\}$. Free cells only lower the residuals, so the same bound holds for $\mathcal R_n^{\rm proj}$. By Lemma~\ref{lem:In} and the portmanteau theorem for the closed set $[c,\infty)$, $\limsup_n\Prb\{I_n>c\}\le\Prb\{H\ge c\}=\Prb\{H>c\}$, using Lemma~\ref{lem:atoms}.
+
+\emph{Step 2: lower bound.} Let $\delta>0$ and let $\mathcal D$ be any design with $|\mathcal D|\le e^{cn}$. A proper partition with $I_n>c+\delta$ has mass below $e^{-(c+\delta)n}$, so $\mathcal D$ contains at most $e^{-\delta n}$ of the mass of the event $\{I_n>c+\delta\}$. The grand partition carries mass $1/n$. By Corollary~\ref{cor:mass}, the error of $\mathcal D$ without free cells is at least $\Prb\{I_n>c+\delta\}-1/n-e^{-\delta n}$. With the projection free, the average residual is lower by at most the average contribution of all projection cells, which is $\frac1n\sum_{r=1}^{n-1}1/r!\le(e-1)/n$ (proof of Corollary~\ref{cor:proj}). By Theorem~\ref{th:box} these bounds hold for adaptive procedures. By the portmanteau theorem for the open set $(c+\delta,\infty)$, $\liminf_n\Prb\{I_n>c+\delta\}\ge\Prb\{H>c+\delta\}$. Letting $\delta\downarrow0$ and using continuity (Lemma~\ref{lem:atoms}) gives $\liminf_n\mathcal R^{\rm proj}_n(\lfloor e^{cn}\rfloor)\ge\Prb\{H>c\}$, and $\mathcal R_n\ge \mathcal R_n^{\rm proj}$.
+
+\emph{Step 3: the budget for a given error.} By Lemma~\ref{lem:atoms}, $c_\epsilon$ exists and is unique. If $c>c_\epsilon$, then $\Prb\{H>c\}<\epsilon$, so $\mathcal R_n(\lfloor e^{cn}\rfloor)<\epsilon$ for large $n$ and $K_n(\epsilon)\le e^{cn}$. If $0<c<c_\epsilon$, then $\Prb\{H>c\}>\epsilon$, so $\mathcal R_n(\lfloor e^{cn}\rfloor)>\epsilon$ for large $n$; since $\mathcal R_n(k)$ is nonincreasing in $k$, $K_n(\epsilon)>\lfloor e^{cn}\rfloor$. Hence $\log K_n(\epsilon)/n\to c_\epsilon$. The argument with the projection free is the same.
+\end{proof}
+The rate depends on the law of $H$ even though the error is a worst case over games: the worst game places all its uncertainty on the least likely partitions, and $I_n$ measures how many partitions of a given likelihood there are.
+
+\subsection{Sampling without entry}
+\begin{theorem}\label{th:nosign}
+Let $\cG^{\rm box}$ be the class of all games. For every $0<\epsilon<1/4$ there is $n_0$ such that for $n\ge n_0$
+\[
+ \log_2(2n/3)\le K_{\rm rand}(\cG^{\rm box},\epsilon)\le\Big\lceil\frac{256}{\epsilon^2}\Big\rceil\big(8\log(3n)+2\big),
+\]
+with or without the projection; the upper bound holds for every $\epsilon>0$ and $n\ge2$ with a budget-balanced estimate.
+\end{theorem}
+\begin{proof}
+\emph{Step 1: lower bound.} $\cG^+\subseteq\cG^{\rm box}$, and a procedure that ignores the projection is a special case, so Theorem~\ref{th:sep} gives the lower bound. Without entry intermediate worths can fall, and the pivotal search of Section~\ref{sec:upper} need not work. The following estimator uses one observation to update all players, as in the estimators of Kolpaczki et al.\ (2024) and Li and Yu (2024), with the size law of Li and Yu (2024, Proposition~1), here with outsider partitions drawn from the cycle law.
+
+\emph{Step 2: one draw.} Let $Z=\sum_{s=1}^{n-1}(s(n-s))^{-1/2}$ and $q_s=1/(Z\sqrt{s(n-s)})$. Draw a size $s$ with probability $q_s$, a uniformly random set $S$ of size $s$, and an independent partition $Q$ of $\N\setminus S$ with the cycle law; query $P=\{S\}\cup Q$ and record, for every player,
+\[
+ Y_i=\frac{w(S,P)}{q_s}\Big(\frac{\one\{i\in S\}}s-\frac{\one\{i\notin S\}}{n-s}\Big).
+\]
+
+\emph{Step 3: mean.} Given $s$, the cell $(S,Q)$ has probability $p_{\N\setminus S}(Q)/\binom ns$. By the proof of Lemma~\ref{lem:coef}, $p_{\N\setminus S}(Q)/\binom ns=s\,p_\N(P)$, so $\E Y_i=\sum_P\sum_{S\in P}a_{iSP}w(S,P)=x_i(w)-1/n$ by Lemma~\ref{lem:coef}.
+
+\emph{Step 4: second moment.} Given $s$, player $i$ lies in $S$ with probability $s/n$. With $w\le1$,
+\[
+ \E Y_i^2\le\sum_{s=1}^{n-1}\frac1{q_s}\Big(\frac sn\cdot\frac1{s^2}+\frac{n-s}n\cdot\frac1{(n-s)^2}\Big)=\sum_{s=1}^{n-1}\frac1{q_s\,s(n-s)}=Z\sum_{s=1}^{n-1}\frac1{\sqrt{s(n-s)}}=Z^2 .
+\]
+For $s\le n/2$, $(s(n-s))^{-1/2}\le(2/n)^{1/2}s^{-1/2}$ and $\sum_{s\le n/2}s^{-1/2}\le2(n/2)^{1/2}$, so this half of the sum defining $Z$ is at most $2$; by symmetry $Z\le4$, and $\E Y_i^2\le16$.
+
+\emph{Step 5: batches and medians.} Average $B=\lceil256/\epsilon^2\rceil$ independent draws to form a batch mean. Its variance is at most $16/B\le\epsilon^2/16$, so by Chebyshev's inequality it misses $x_i-1/n$ by more than $\epsilon/2$ with probability at most $1/4$. Let $K$ be the smallest odd integer at least $8\log(3n)$, and take for each player the median $\mu_i$ of $K$ independent batch means. The median misses only if at least half of the batches miss, which by Hoeffding's inequality has probability at most $e^{-2K(1/4)^2}=e^{-K/8}\le1/(3n)$. By the union bound, with probability at least $2/3$ all $\mu_i$ are within $\epsilon/2$ of $x_i-1/n$.
+
+\emph{Step 6: budget balance.} As in Liben-Nowell et al.\ (2012, Section~4), output $\widehat x_i=\mu_i-\bar\mu+1/n$, where $\bar\mu$ is the mean of the $\mu_i$. Since $\sum_i(x_i-1/n)=0$, $|\bar\mu|\le\epsilon/2$ on the same event, so $\|\widehat x-x\|_\infty\le\epsilon$ and $\sum_i\widehat x_i=1$. The number of queries is $BK\le\lceil256/\epsilon^2\rceil(8\log(3n)+2)$.
+\end{proof}
+
+\section{Programs and checks}\label{app:programs}
+The programs are in the folder \texttt{code} of the repository and use only the Python standard library. They check finite constructions and identities in exact rational arithmetic, except for the sampling demonstration; the limiting arguments are analytic. Each writes its printed output to the folder \texttt{results}.
+
+\emph{Unrestricted games} (\texttt{box\_coefficients.py}). For $n=2,\dots,8$ the program compares, for every cell of every proper partition, the coefficient obtained from the Shapley formula with the formula of Lemma~\ref{lem:coef}; checks that the average of $h_i(P)$ over players equals $p_\N(P)$ and that $\mathcal R_n(0)=1-1/n$ (Corollary~\ref{cor:mass}); and checks the projection radius of Corollary~\ref{cor:proj}, which equals $1/6$, $1/3$, $11/24$, $197/360$, $3083/5040$ and $1331/2016$ for $n=3,\dots,8$. For $n=2,3,4$ it computes $\mathcal R_n(k)$ for every $k$ by enumerating all designs (all $2^{14}$ designs for $n=4$), which gives Table~\ref{tab:radii}, and it checks the three-player example after Corollary~\ref{cor:proj}.
+
+\emph{Completions} (\texttt{forced\_cells.py}). For $n=4,\dots,8$ and both signs, with the small cutoffs $L=1$ and $A=2$ in place of the asymptotic ones, the program builds the base game, a seed set made of all winning projection cells and up to four winning queried cells, and the completion $w_j$. It checks over every cell that both games lie in the class (entry, the sign condition, and merger superadditivity for every collection of blocks of every partition), that $w_j$ agrees with $b$ on all projection cells and on all cells of the queried partitions (Lemma~\ref{lem:completion}), and that the payment gap equals the formula of Lemma~\ref{lem:gap}. With projection seeds only it checks the facts used in Lemma~\ref{lem:rand}: equal payments of the other players, and at most two distinct answers per partition across the $n$ completions. For $n=8$ the gap with projection seeds only is $5/48$ (positive case) and $1/8$ (negative case). These small cutoffs illustrate the constructions; they do not test the estimates of Section~\ref{sec:count}.
+
+\emph{Pivotal search} (\texttt{pivotal\_search.py}). For $n\le6$ the program checks Lemma~\ref{lem:cycles}(c) for every set and every partition, and, for $n=4,5,6$ and two binary games with entry, one in each sign class, it integrates the pivotal search exactly over all arrival orders, all permutations and the threshold, and compares the law of the reported player with the MPW payments; for five players both laws are $(3/10,7/40,7/40,7/40,7/40)$. In these games a strict majority wins if it contains player 1 or faces only one outsider block (positive class), respectively only single outsiders (negative class).
+
+\emph{Strong entry} (\texttt{strong\_entry\_pairs.py}). For $n=5,\dots,8$ the program checks every condition of the matching pairs of Theorems~\ref{th:strong} and~\ref{th:signed} over all cells, the equality of their projections, and the payment differences. The half-gaps of Theorem~\ref{th:strong} are $1/20$, $1/24$, $11/84$ and $11/96$, and those of Theorem~\ref{th:signed} are $1/10$, $1/12$, $5/42$ and $5/48$, in both sign classes. It also checks that $\Sh(d_w)$ has error at most $2/n$, respectively $1/n$, on these games. The half-gaps are lower bounds for the minimax errors, not their exact values.
+
+\emph{Sampling demonstration} (\texttt{sample\_shares.py}). The program provides the procedure of Proposition~\ref{prop:rand} as a function and runs it, in floating point with Python's standard generator and seed 173, on a five-player game in which a strict majority wins if it contains player 1 or faces at most one outsider block. With $\lceil3/0.01^2\rceil=30{,}000$ searches it made 66{,}036 queries, within the bound $90{,}000$, and estimated the payment of player 1 as $0.30053$; the exact MPW payments are $3/10$ for player 1 and $7/40=0.175$ for each other player, and the largest absolute error over the five players is $0.00210$. In the programs the players are labelled $0,\dots,n-1$, and player~1 of the text is label~$0$.
+
+\begin{thebibliography}{99}
+\small
+
+\bibitem{archer} Archer, E., Park, I. M., and Pillow, J. W. (2014).
+Bayesian entropy estimation for countable discrete distributions.
+\emph{Journal of Machine Learning Research}, 15, 2833--2868.
+
+\bibitem{bachrach} Bachrach, Y., Markakis, E., Resnick, E., Procaccia, A. D., Rosenschein, J. S., and Saberi, A. (2010).
+Approximating power indices: Theoretical and empirical analysis.
+\emph{Autonomous Agents and Multi-Agent Systems}, 20(2), 105--122.
+\href{https://doi.org/10.1007/s10458-009-9078-9}{doi:10.1007/s10458-009-9078-9}.
+
+\bibitem{cfh} Casajus, A., Funaki, Y., and Huettner, F. (2024).
+Random partitions, potential, value, and externalities.
+\emph{Games and Economic Behavior}, 147, 88--106.
+\href{https://doi.org/10.1016/j.geb.2024.06.004}{doi:10.1016/j.geb.2024.06.004}.
+Equation and lemma numbers are cited from the preprint \href{https://arxiv.org/abs/2402.00394}{arXiv:2402.00394v2}.
+
+\bibitem{dcs} de Clippel, G., and Serrano, R. (2008).
+Marginal contributions and externalities in the value.
+\emph{Econometrica}, 76(6), 1413--1436.
+\href{https://doi.org/10.3982/ECTA7224}{doi:10.3982/ECTA7224}.
+
+\bibitem{kingman} Kingman, J. F. C. (1975).
+Random discrete distributions.
+\emph{Journal of the Royal Statistical Society, Series B}, 37(1), 1--15.
+\href{https://doi.org/10.1111/j.2517-6161.1975.tb01024.x}{doi:10.1111/j.2517-6161.1975.tb01024.x}.
+
+\bibitem{kolpaczki} Kolpaczki, P., Bengs, V., Muschalik, M., and H\"ullermeier, E. (2024).
+Approximating the Shapley value without marginal contributions.
+\emph{Proceedings of the AAAI Conference on Artificial Intelligence}, 38(12), 13246--13255.
+\href{https://doi.org/10.1609/aaai.v38i12.29225}{doi:10.1609/aaai.v38i12.29225}.
+
+\bibitem{liyu} Li, W., and Yu, Y. (2024).
+One sample fits all: Approximating all probabilistic values simultaneously and efficiently.
+In \emph{Advances in Neural Information Processing Systems 37}, 58309--58340.
+\href{https://doi.org/10.52202/079017-1858}{doi:10.52202/079017-1858}.
+
+\bibitem{lsww} Liben-Nowell, D., Sharp, A., Wexler, T., and Woods, K. (2012).
+Computing Shapley value in supermodular coalitional games.
+In J. Gudmundsson, J. Mestre, and T. Viglas (eds.), \emph{Computing and Combinatorics (COCOON 2012)}, Lecture Notes in Computer Science 7434, 568--579. Springer.
+\href{https://doi.org/10.1007/978-3-642-32241-9_48}{doi:10.1007/978-3-642-32241-9\_48}.
+
+\bibitem{mpw} Macho-Stadler, I., P\'erez-Castrillo, D., and Wettstein, D. (2007).
+Sharing the surplus: An extension of the Shapley value for environments with externalities.
+\emph{Journal of Economic Theory}, 135(1), 339--356.
+\href{https://doi.org/10.1016/j.jet.2006.05.001}{doi:10.1016/j.jet.2006.05.001}.
+Theorem and equation numbers are cited from the working-paper version, Universitat Aut\`onoma de Barcelona, 611.04 (2004).
+
+\bibitem{maleki} Maleki, S., Tran-Thanh, L., Hines, G., Rahwan, T., and Rogers, A. (2013).
+Bounding the estimation error of sampling-based Shapley value approximation.
+\href{https://arxiv.org/abs/1306.4265}{arXiv:1306.4265}.
+
+\bibitem{pitman} Pitman, J. (2006).
+\emph{Combinatorial Stochastic Processes}. Lecture Notes in Mathematics 1875. Springer.
+\href{https://doi.org/10.1007/b11601500}{doi:10.1007/b11601500}.
+
+\bibitem{shapley} Shapley, L. S. (1953).
+A value for $n$-person games.
+In H. W. Kuhn and A. W. Tucker (eds.), \emph{Contributions to the Theory of Games II}, Annals of Mathematics Studies 28, 307--317. Princeton University Press.
+\href{https://doi.org/10.1515/9781400881970-018}{doi:10.1515/9781400881970-018}.
+
+\bibitem{sl} Shepp, L. A., and Lloyd, S. P. (1966).
+Ordered cycle lengths in a random permutation.
+\emph{Transactions of the American Mathematical Society}, 121(2), 340--357.
+\href{https://doi.org/10.1090/S0002-9947-1966-0195117-8}{doi:10.1090/S0002-9947-1966-0195117-8}.
+
+\bibitem{smw13} Skibski, O., Michalak, T. P., and Wooldridge, M. (2013).
+The Shapley axiomatization for values in partition function games.
+\href{https://arxiv.org/abs/1308.6255}{arXiv:1308.6255}.
+
+\bibitem{smw18} Skibski, O., Michalak, T. P., and Wooldridge, M. (2018).
+The Stochastic Shapley Value for coalitional games with externalities.
+\emph{Games and Economic Behavior}, 108, 65--80.
+\href{https://doi.org/10.1016/j.geb.2017.04.008}{doi:10.1016/j.geb.2017.04.008}.
+
+\end{thebibliography}
+\end{document}
